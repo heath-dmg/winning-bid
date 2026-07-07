@@ -25,7 +25,7 @@
 -- ============================================================================
 
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
+create extension if not exists pg_net schema extensions;
 
 -- Safe re-run: drop existing schedules first (ignore "not found" notices).
 do $$ begin

@@ -141,6 +141,9 @@ language sql stable security definer set search_path = public as $$
   where lower(i.email) = lower(trim(p_email)) and i.accepted_at is null
 $$;
 
+-- trigger-only: not callable through the API
+revoke execute on function public.handle_new_user() from anon, authenticated, public;
+
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
   after insert on auth.users for each row execute function public.handle_new_user();
@@ -269,7 +272,7 @@ alter table public.jobs add column if not exists df_error text;
 alter table public.jobs add column if not exists df_pushed_at timestamptz;
 
 create or replace function public.touch_updated_at()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql set search_path = public as $$
 begin new.updated_at = now(); return new; end; $$;
 
 drop trigger if exists trg_jobs_touch on public.jobs;
@@ -423,3 +426,9 @@ create policy "admin write areas" on public.service_areas for all
 --    (First: alter table jobs add column org_id uuid, etc. — or export CSV from
 --    the old project and import into a fresh one, which is simpler at 2 users.)
 -- ---------------------------------------------------------------------------
+
+-- ---------------------------------------------------------------------------
+-- 11. API-SURFACE HARDENING (advisor findings)
+-- ---------------------------------------------------------------------------
+revoke execute on function public.create_org(text) from anon;
+revoke execute on function public.accept_pending_invites() from anon;

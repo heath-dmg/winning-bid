@@ -1,0 +1,27 @@
+-- ============================================================================
+--  WinningBid — setting up people (multi-seat, multi-org)
+--
+--  There is nothing to run in this file — seats are managed in the app now.
+--  The flow:
+--
+--  1. FIRST ADMIN: open the app → "Create an account" → sign in → the app asks
+--     you to create your organization. You become its ADMIN.
+--
+--  2. EVERYONE ELSE: as an admin, go to the app's TEAM tab → "Invite someone"
+--     with their email and a role:
+--        admin   everything: jobs, deletes, team, integrations
+--        super   sees everything, adds/edits; deletes only their own entries
+--        member  read-only (job list + analytics)
+--     When that person signs up (or next signs in) with the invited email,
+--     they join your org automatically — nothing to send.
+--
+--  3. SECOND COMPANY (multi-org): any new user who signs up without an invite
+--     creates their own separate org and sees ONLY that org's data. People in
+--     both orgs get an org switcher in the app header.
+--
+--  Prefer creating accounts manually (invite-only instance)? Turn OFF
+--  "Allow new users to sign up" in Authentication settings, add users via
+--  Dashboard → Authentication → Users → "Add user" (Auto Confirm), and still
+--  invite their emails on the Team tab first so they land in the right org
+--  with the right role.
+-- ============================================================================

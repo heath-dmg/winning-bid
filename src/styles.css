@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter+Tight:wght@400;500;600&display=swap');
+
+:root{
+  --navy:#16314F; --blue:#1F6FB2; --paper:#F6F8FB; --line:#E2E7EE;
+  --muted:#7A8290; --ink:#1C2733; --gold:#B98A2E; --red:#B4503C;
+  --display:'Sora',system-ui,sans-serif; --body:'Inter Tight',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--paper);font-family:var(--body);color:var(--ink);min-height:100vh;}
+::-webkit-scrollbar{height:10px;width:10px;}
+::-webkit-scrollbar-thumb{background:#C3CBD6;border-radius:6px;}
+tr:hover td{background:#F1F5FA;}
+button,input,select{font-family:var(--body);}
+a{color:var(--blue);}
+code{background:#EEF2F7;padding:1px 5px;border-radius:4px;}
+
+/* ---------------- mobile ---------------- */
+html{-webkit-text-size-adjust:100%;}
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+@media (max-width:720px){
+  /* iOS Safari zooms into any focused input under 16px — keep controls at 16px */
+  input,select,textarea{font-size:16px !important;}
+  /* comfortable touch targets */
+  button{min-height:40px;}
+  /* let wide tables scroll under the finger without rubber-banding the page */
+  [data-scroll], .tableWrap{ -webkit-overflow-scrolling:touch; }
+}
+/* respect notches / home-indicator on standalone use */
+@supports (padding: env(safe-area-inset-bottom)){
+  body{padding-bottom:env(safe-area-inset-bottom);}
+}

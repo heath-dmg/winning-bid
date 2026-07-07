@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WinningBid — Working Demo</title>
+<style>
+  :root { --navy:#16314F; --blue:#1F6FB2; --red:#B4503C; --muted:#7A8290; --line:#E2E7EE; --paper:#F6F8FB; --ink:#1C2733; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:14px/1.45 "Inter Tight","Segoe UI",system-ui,sans-serif; }
+  h1,h2,h3,h4,.display { font-family:"Sora","Segoe UI",system-ui,sans-serif; color:var(--navy); letter-spacing:-.3px; }
+  button { font:inherit; cursor:pointer; }
+  a { color:var(--blue); }
+  .demoBar { background:#B98A2E16; border-bottom:1px solid #B98A2E55; color:#8a6620; font-size:12.5px; padding:7px 24px; text-align:center; }
+  header { border-bottom:1px solid var(--line); background:rgba(246,248,251,.9); position:sticky; top:0; z-index:10; backdrop-filter:blur(8px); }
+  .brandRow { max-width:1180px; margin:0 auto; padding:16px 24px 8px; display:flex; align-items:center; gap:11px; flex-wrap:wrap; }
+  .brandName { font-family:"Sora",sans-serif; font-weight:700; font-size:20px; color:var(--navy); }
+  .brandTag { color:var(--muted); font-size:12.5px; align-self:flex-end; padding-bottom:2px; }
+  .signOut { margin-left:auto; background:none; border:1px solid var(--line); border-radius:8px; padding:6px 12px; font-size:12.5px; color:var(--muted); }
+  nav { max-width:1180px; margin:0 auto; padding:0 24px; display:flex; gap:4px; }
+  nav button { background:none; border:none; padding:10px 14px; font-size:14px; color:var(--muted); border-bottom:2px solid transparent; font-weight:500; }
+  nav button.on { color:var(--navy); border-bottom-color:var(--blue); }
+  main { max-width:1180px; margin:0 auto; padding:28px 24px 60px; }
+  .viewHead { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:14px; margin-bottom:18px; }
+  .h2 { font-size:25px; margin:0; font-weight:700; }
+  .muted { color:var(--muted); font-size:13.5px; margin:4px 0 0; }
+  .primary { background:var(--navy); color:#fff; border:none; padding:10px 18px; border-radius:9px; font-size:14px; font-weight:600; }
+  .primary.sm { padding:6px 12px; border-radius:7px; font-size:12.5px; margin-right:6px; }
+  .ghost { background:none; color:var(--muted); border:1px solid var(--line); padding:10px 18px; border-radius:9px; font-size:14px; }
+  .linkBtn { background:none; border:none; color:var(--blue); font-size:13px; padding:2px 6px; }
+  .linkBtn.red { color:var(--red); }
+  .banner { border-radius:10px; padding:10px 14px; font-size:13px; margin-bottom:14px; }
+  .banner.ok { background:#1F6FB214; border:1px solid #1F6FB255; color:var(--blue); font-weight:500; }
+  .banner.err { background:#B4503C14; border:1px solid #B4503C55; color:var(--red); }
+  .filterBar { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:16px; padding:14px 16px; background:#fff; border-radius:12px; border:1px solid var(--line); align-items:flex-end; }
+  .fw { display:flex; flex-direction:column; gap:4px; min-width:140px; }
+  .fw.grow { flex:1.4; min-width:200px; }
+  .fl { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); font-weight:600; }
+  input,select { padding:10px 12px; border-radius:8px; border:1px solid var(--line); font:inherit; font-size:14px; background:#fff; color:var(--ink); width:100%; }
+  .tableWrap { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  th { padding:12px 14px; border-bottom:2px solid var(--line); color:var(--navy); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.6px; white-space:nowrap; text-align:left; background:#FAFCFE; user-select:none; }
+  th.sortable { cursor:pointer; }
+  td { padding:12px 14px; color:#33414F; border-bottom:1px solid #EEF2F7; }
+  td.strong { font-weight:600; color:var(--navy); }
+  td.num, th.num { text-align:right; }
+  tr.click { cursor:pointer; }
+  tr.click:hover td { background:#FAFCFE; }
+  .pill { padding:3px 9px; border-radius:20px; font-size:11.5px; font-weight:600; border:1px solid; white-space:nowrap; display:inline-block; }
+  .aging { font-size:10.5px; font-weight:700; color:#B98A2E; background:#B98A2E16; border:1px solid #B98A2E55; border-radius:5px; padding:2px 5px; margin-left:6px; white-space:nowrap; }
+  .sync { font-size:9.5px; font-weight:700; border-radius:5px; padding:2px 4px; border:1px solid; margin-right:4px; }
+  .statRow { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:20px; }
+  .stat { background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px; border-top:3px solid var(--navy); }
+  .stat .v { font-family:"Sora",sans-serif; font-size:24px; font-weight:700; line-height:1; color:var(--navy); }
+  .stat .l { color:var(--muted); font-size:12px; margin-top:6px; }
+  .chartGrid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:18px; }
+  .card.wide { grid-column:1 / -1; }
+  .card h4 { font-size:15px; margin:0 0 14px; font-weight:600; }
+  .card h4 .hint { font-size:11.5px; color:var(--blue); font-weight:500; }
+  .legend { display:flex; flex-wrap:wrap; gap:10px; margin-top:10px; font-size:12.5px; }
+  .legend span { display:inline-flex; align-items:center; gap:6px; }
+  .dot { width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .hbarRow { display:grid; grid-template-columns:110px 1fr 84px; gap:10px; align-items:center; margin:8px 0; font-size:12.5px; }
+  .hbarTrack { background:#EEF2F7; border-radius:4px; height:18px; overflow:hidden; }
+  .hbarFill { height:100%; border-radius:4px 0 0 4px; }
+  .compList { display:flex; flex-direction:column; gap:6px; margin-top:12px; padding-top:12px; border-top:1px dashed var(--line); }
+  .compBtn { text-align:left; background:#F1F5FA; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; color:var(--navy); font-weight:600; }
+  .footnote { color:var(--muted); font-size:12.5px; margin-top:22px; line-height:1.6; max-width:820px; }
+  .overlay { position:fixed; inset:0; background:rgba(12,27,44,.5); z-index:50; display:grid; place-items:center; padding:20px; }
+  .overlay.side { display:flex; justify-content:flex-end; place-items:stretch; padding:0; }
+  .modal { width:660px; max-width:100%; max-height:90vh; overflow-y:auto; background:#fff; border-radius:16px; padding:28px; box-shadow:0 30px 80px rgba(12,27,44,.45); }
+  .modal h3 { font-size:20px; margin:0 0 18px; }
+  .formGrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  .formGrid label { display:flex; flex-direction:column; gap:5px; font-size:12px; color:var(--muted); font-weight:500; }
+  .formGrid .full { grid-column:1 / -1; }
+  .warn { color:var(--red); font-size:12.5px; margin-top:14px; }
+  .actions { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+  .drawer { width:640px; max-width:100%; height:100%; overflow-y:auto; background:var(--paper); padding:24px; box-shadow:-20px 0 60px rgba(12,27,44,.3); }
+  .drawer .close { background:#fff; border:1px solid var(--line); border-radius:8px; width:32px; height:32px; color:var(--muted); font-size:14px; float:right; }
+  .kicker { font-size:11px; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); font-weight:600; }
+  .jurChip { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 12px; font-size:13px; color:var(--navy); display:inline-block; margin:0 8px 8px 0; }
+  .srcTag { font-size:10.5px; font-weight:700; border-radius:5px; padding:2px 6px; }
+  .srcTag.int { color:var(--muted); background:#EEF2F7; }
+  .srcTag.pub { color:var(--blue); background:#1F6FB218; }
+  .note { font-size:12px; color:var(--muted); line-height:1.6; margin-top:18px; padding-top:14px; border-top:1px dashed var(--line); }
+  .statMini { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:18px 0; }
+  .vendorGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+  .vendorCard { border:1px solid var(--line); border-radius:10px; padding:14px; display:flex; flex-direction:column; gap:10px; background:#fff; }
+  .vendorCard .nm { font-family:"Sora",sans-serif; font-weight:600; font-size:14.5px; color:var(--navy); }
+  .vendorCard .st { font-size:11.5px; font-weight:600; float:right; }
+  .vendorCard .hint { font-size:11.5px; color:var(--muted); line-height:1.5; margin:0; }
+  .pillBtn { border:1px solid; border-radius:20px; padding:3px 10px; font-size:11.5px; font-weight:600; background:none; }
+  .pillBtn.on { color:var(--blue); border-color:#1F6FB277; background:#1F6FB214; }
+  .pillBtn.off { color:var(--muted); border-color:var(--line); background:#F6F8FB; }
+  /* login */
+  .gate { min-height:100vh; display:grid; place-items:center; background:radial-gradient(circle at 30% 15%, #1E4470 0%, #16314F 55%, #0C1B2C 100%); padding:20px; }
+  .gateCard { width:360px; background:#fff; border-radius:16px; padding:40px 34px; text-align:center; box-shadow:0 30px 80px rgba(8,20,35,.55); }
+  .gateCard h1 { font-size:30px; margin:12px 0 2px; font-weight:700; }
+  .gateCard .sub { color:var(--muted); margin:0 0 24px; font-size:13px; }
+  .gateCard input { margin-bottom:12px; padding:12px 14px; border-radius:9px; font-size:15px; }
+  .gateCard .primary { width:100%; padding:12px; border-radius:9px; font-size:15px; }
+  .gateHint { color:#9AA1AC; font-size:12px; margin-top:18px; line-height:1.5; }
+  .gateHint code { background:#F1F5FA; padding:1px 5px; border-radius:4px; color:var(--navy); }
+  .gateErr { color:var(--red); font-size:13px; margin-top:12px; }
+  /* mobile job cards */
+  .mCard { text-align:left; width:100%; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 15px; cursor:pointer; display:block; margin-bottom:12px; font:inherit; }
+  .mCardTop { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:4px; }
+  .mCardTitle { font-family:"Sora",sans-serif; font-size:15.5px; font-weight:600; color:var(--navy); line-height:1.25; }
+  .mCardMeta { font-size:12.5px; color:var(--muted); margin-bottom:12px; }
+  .mCardBottom { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .mCardValue { font-family:"Sora",sans-serif; font-size:15px; font-weight:700; color:var(--navy); }
+  .mCardWinner { font-size:12.5px; color:#33414F; margin-top:10px; padding-top:10px; border-top:1px solid #EEF2F7; }
+  nav { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  nav button { white-space:nowrap; flex-shrink:0; }
+  .gateCard { width:100%; max-width:380px; }
+  html { -webkit-text-size-adjust:100%; }
+  button { -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+  @media (max-width:760px){
+    .chartGrid{grid-template-columns:1fr;} .formGrid{grid-template-columns:1fr;} .statMini{grid-template-columns:1fr 1fr;}
+    input,select{font-size:16px;}            /* stop iOS focus-zoom */
+    button{min-height:40px;}                  /* touch targets */
+    .filterBar{flex-direction:column;align-items:stretch;} .fw{min-width:0;width:100%;}
+    .drawer{width:100% !important;}
+    main{padding:18px 14px 48px;}
+    .modal{padding:20px;border-radius:14px;max-height:94vh;}
+    .brandRow{padding:12px 14px 8px;} nav{padding:0 14px;}
+    .viewHead{flex-direction:column;align-items:stretch;}
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+/* ============================ mock database ============================ */
+const STATES = ["Alabama","Arkansas","Georgia","Kentucky","Louisiana","Mississippi","Missouri","North Carolina","Tennessee"]; // fallback; per-org lists come from SERVICE_AREAS
+const VENDORS = ["Duro-Last","Elevate (Firestone)","GAF","Carlisle","Other"]; // MCR's actual brand lineup
+const MATERIALS = ["TPO","EPDM","PVC","Modified Bitumen","Built-Up (BUR)","Metal","Spray Foam (SPF)"];
+const STATUSES = ["Bidding","Awarded - Us","Awarded - Competitor","Lost - No Award","Withdrawn"];
+const PROJECT_TYPES = ["Re-roof","New Construction","Repair"];
+const LOSS_REASONS = ["Price","Relationship","Schedule","Scope","Bonding","Other"];
+const STATUS_COLORS = {"Bidding":"#B98A2E","Awarded - Us":"#1F6FB2","Awarded - Competitor":"#B4503C","Lost - No Award":"#7A8290","Withdrawn":"#9AA1AC"};
+const PIE = ["#16314F","#1F6FB2","#5B9BD5","#8FB8DD","#B4503C","#C8A04B","#7A8290"];
+let uid = 1; const nid = () => "j" + (uid++);
+const d = (offset) => { const t = new Date(); t.setDate(t.getDate() - offset); return t.toISOString().slice(0,10); };
+
+const DB = {
+  jobs: [
+    { id:nid(), project:"Riverside Logistics Center", state:"Tennessee", municipality:"Memphis", gc:"Belz Construction", estimator:"Heath D.", project_type:"Re-roof", sqft:145000, material:"TPO", referral_type:"Vendor", vendor:"Carlisle", status:"Awarded - Us", value:1180000, winning_bid:0, bid_date:d(18), qb:"synced", df:"synced", cc:"linked", cc_photos:34 },
+    { id:nid(), project:"Jackson Medical Plaza", state:"Mississippi", municipality:"Jackson", gc:"Fountain Construction", estimator:"Marcus T.", project_type:"Re-roof", sqft:62000, material:"TPO", referral_type:"Vendor", vendor:"GAF", status:"Awarded - Competitor", competitor:"Apex Commercial Roofing", loss_reason:"Price", value:498000, winning_bid:451000, bid_date:d(41), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Southaven Retail Commons", state:"Mississippi", municipality:"Southaven", gc:"Linkous Construction", estimator:"Heath D.", project_type:"Re-roof", sqft:88000, material:"EPDM", referral_type:"Customer", customer_ref:"Jackson Medical Plaza", status:"Awarded - Competitor", competitor:"Apex Commercial Roofing", loss_reason:"Price", value:702000, winning_bid:648000, bid_date:d(66), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Millington Freight Depot", state:"Tennessee", municipality:"Millington", gc:"Grinder Taber & Grinder", estimator:"Joelle P.", project_type:"Repair", sqft:41000, material:"Modified Bitumen", referral_type:"Vendor", vendor:"Duro-Last", status:"Awarded - Competitor", competitor:"Summit Roofing Systems", loss_reason:"Relationship", value:310000, winning_bid:0, bid_date:d(84), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Bentonville Cold Storage", state:"Arkansas", municipality:"Bentonville", gc:"Nabholz", estimator:"Heath D.", project_type:"New Construction", sqft:210000, material:"TPO", referral_type:"Vendor", vendor:"Carlisle", status:"Awarded - Us", value:1710000, winning_bid:0, bid_date:d(97), qb:"synced", df:"pending", cc:"linked", cc_photos:58 },
+    { id:nid(), project:"Paducah School Annex", state:"Kentucky", municipality:"Paducah", gc:"A&K Construction", estimator:"Marcus T.", project_type:"Re-roof", sqft:36000, material:"Metal", referral_type:"Customer", customer_ref:"Bentonville Cold Storage", status:"Awarded - Competitor", competitor:"Tri-State Roofing Co.", loss_reason:"Schedule", value:415000, winning_bid:397000, bid_date:d(52), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Cape Girardeau Ag Warehouse", state:"Missouri", municipality:"Cape Girardeau", gc:"Penzel Construction", estimator:"Joelle P.", project_type:"Re-roof", sqft:57000, material:"EPDM", referral_type:"Vendor", vendor:"Elevate (Firestone)", status:"Awarded - Us", value:441000, winning_bid:0, bid_date:d(35), qb:"pending", df:"synced", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Baton Rouge Distribution Hub", state:"Louisiana", municipality:"Baton Rouge", gc:"Holland Construction", estimator:"Heath D.", project_type:"Re-roof", sqft:120000, material:"TPO", referral_type:"Vendor", vendor:"Carlisle", status:"Bidding", value:962000, winning_bid:0, bid_date:d(38), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Huntsville Tech Park B", state:"Alabama", municipality:"Huntsville", gc:"Robins & Morton", estimator:"Marcus T.", project_type:"New Construction", sqft:96000, material:"PVC", referral_type:"Vendor", vendor:"Duro-Last", status:"Bidding", value:889000, winning_bid:0, bid_date:d(9), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Tupelo Furniture Mart", state:"Mississippi", municipality:"Tupelo", gc:"Century Construction", estimator:"Heath D.", project_type:"Re-roof", sqft:150000, material:"TPO", referral_type:"Vendor", vendor:"GAF", status:"Awarded - Competitor", competitor:"Apex Commercial Roofing", loss_reason:"Price", value:1240000, winning_bid:1105000, bid_date:d(120), qb:"none", df:"none", cc:"none", cc_photos:0 },
+    { id:nid(), project:"Clarksville Assembly Plant", state:"Tennessee", municipality:"Clarksville", gc:"Bell & Associates", estimator:"Joelle P.", project_type:"Re-roof", sqft:74000, material:"EPDM", referral_type:"Customer", customer_ref:"Riverside Logistics Center", status:"Awarded - Us", value:598000, winning_bid:0, bid_date:d(61), qb:"synced", df:"synced", cc:"linked", cc_photos:21 },
+    { id:nid(), project:"Sikeston Grain Terminal", state:"Missouri", municipality:"Sikeston", gc:"Zoellner Construction", estimator:"Marcus T.", project_type:"Repair", sqft:29000, material:"Built-Up (BUR)", referral_type:"Vendor", vendor:"Duro-Last", status:"Lost - No Award", value:198000, winning_bid:0, bid_date:d(75), qb:"none", df:"none", cc:"none", cc_photos:0 },
+  ],
+  awards: [ // public-record award notices (enrichment)
+    // competitor wins on jobs we never bid → drill-down "Public record" rows
+    { competitor:"Apex Commercial Roofing", awardee_type:"competitor", state:"Mississippi", municipality:"Southaven", agency:"DeSoto County Schools", project:"DCS Central High Re-roof (Public Award)", their_bid:837000, event_date:d(28), source:"public-record", url:"https://sam.gov/opportunities" },
+    { competitor:"Apex Commercial Roofing", awardee_type:"competitor", state:"Mississippi", municipality:"Jackson", agency:"Hinds County Facilities", project:"County Courthouse Roof Replacement (Public Award)", their_bid:512000, event_date:d(95), source:"public-record", url:"https://sam.gov/opportunities" },
+    { competitor:"Summit Roofing Systems", awardee_type:"competitor", state:"Tennessee", municipality:"Bartlett", agency:"City of Bartlett", project:"Public Works Garage Roof (Public Award)", their_bid:263000, event_date:d(44), source:"public-record", url:"https://supplier.edison.tn.gov" },
+    // OUR OWN name on a notice → verification that we really won
+    { competitor:"Mid-Western Commercial Roofers, Inc.", awardee_type:"self", state:"Tennessee", municipality:"Memphis", agency:"Belz Construction", project:"Riverside Logistics Center — Award Notice", their_bid:1180000, event_date:d(10), source:"TN-Edison", url:"https://supplier.edison.tn.gov" },
+    // a notice that CONTRADICTS our records → conflict example
+    { competitor:"Apex Commercial Roofing", awardee_type:"competitor", state:"Missouri", municipality:"Cape Girardeau", agency:"Penzel Construction", project:"Ag Warehouse Roof — Award Notice", their_bid:433000, event_date:d(20), source:"MissouriBUYS", url:"https://missouribuys.mo.gov" },
+  ],
+  discovered: [
+    { id:"d1", source:"SAM.gov", title:"Re-Roof Building 4419 — Fort Campbell", agency:"Dept. of the Army", state:"TN", municipality:"Fort Campbell", naics:"238160", est_sqft:52000, due_date:d(-12), url:"https://sam.gov/opportunities",
+      raw:{ type:"Solicitation", solicitationNumber:"W91248-26-B-0007", typeOfSetAsideDescription:"Total Small Business Set-Aside", postedDate:d(6), archiveDate:d(-42), classificationCode:"Z1DZ — Maintenance of Other Administrative Buildings",
+        descriptionText:"Remove and replace the existing built-up roof system on Building 4419 (approx. 52,000 SF), including tear-off to deck, new insulation to meet current energy code, and installation of a fully-adhered single-ply membrane. Work includes flashings, copings, and lightning-protection reinstallation. Site visit scheduled; POC below. Period of performance 120 days from NTP. Davis-Bacon wage rates apply.",
+        pointOfContact:{ fullName:"K. Ramirez", title:"Contract Specialist", email:"k.ramirez@usace.army.mil", phone:"(502) 315-6200" },
+        placeOfPerformance:{ city:{name:"Fort Campbell"}, state:{code:"TN"}, zip:"42223" },
+        bondRequired:"Performance & payment bonds 100%", magnitude:"$1M – $5M" } },
+    { id:"d2", source:"SAM.gov", title:"Roof Replacement — USDA Facility, Stoneville", agency:"USDA / ARS", state:"MS", municipality:"Stoneville", naics:"238160", est_sqft:null, due_date:d(-20), url:"https://sam.gov/opportunities",
+      raw:{ type:"Presolicitation", solicitationNumber:"12905B26R0011", typeOfSetAsideDescription:"Total Small Business Set-Aside", postedDate:d(3), classificationCode:"Z2DA — Repair or Alteration of Office Buildings",
+        descriptionText:"USDA Agricultural Research Service intends to solicit for complete roof replacement at the Jamie Whitten Delta States Research Center. Square footage to be confirmed in the forthcoming solicitation; pre-proposal site visit anticipated. Estimated magnitude $500K – $1M.",
+        pointOfContact:{ fullName:"D. Boyette", title:"Contracting Officer", email:"delta.contracting@usda.gov", phone:"(662) 686-5320" },
+        placeOfPerformance:{ city:{name:"Stoneville"}, state:{code:"MS"}, zip:"38776" }, magnitude:"$500K – $1M" } },
+    { id:"d3", source:"TN-Edison", title:"MSCS Whitehaven HS Partial Re-roof", agency:"Memphis-Shelby County Schools", state:"TN", municipality:"Memphis", naics:"238160", est_sqft:88000, due_date:d(-8), url:"https://supplier.edison.tn.gov",
+      raw:{ category:"Invitation to Bid", solicitationNumber:"ITB 26-0142", postedDate:d(9), preBidMeeting:d(-2) + " 10:00 AM CT (mandatory, at the school)", bondRequired:"5% bid bond; 100% P&P bonds",
+        descriptionText:"Partial re-roof of Whitehaven High School: Areas B and C (approx. 88,000 SF combined), tear-off of existing modified bitumen, new tapered insulation and 60-mil TPO. Work must be performed during summer break; liquidated damages $1,000/day. Plans available through the district plan room.",
+        contact:{ name:"Procurement Services", email:"bids@scsk12.org", phone:"(901) 416-5376" } } },
+    { id:"d4", source:"Memphis-Shelby Schools Bid Board", title:"Cordova Elementary Gym Roof", agency:"Memphis-Shelby County Schools", state:"TN", municipality:"Cordova", naics:"238160", est_sqft:24000, due_date:d(-15), url:"#",
+      raw:{ category:"Invitation to Bid", solicitationNumber:"ITB 26-0155", postedDate:d(4), walkthrough:d(-5) + " 9:00 AM CT (optional)", bondRequired:"5% bid bond",
+        descriptionText:"Gymnasium roof replacement, approx. 24,000 SF metal retrofit over existing standing seam. Alternates for gutter replacement and skylight curbs.",
+        contact:{ name:"Procurement Services", email:"bids@scsk12.org", phone:"(901) 416-5376" } } },
+  ],
+  integrations: [
+    { id:"i1", kind:"bid-board", name:"Memphis-Shelby Schools Bid Board", base_url:"https://bids.scsk12.org/api/solicitations", api_key:"demo-key-9f31", auth_type:"header-x-api-key", states:"TN", notes:"School-district RFP feed", enabled:true },
+    { id:"i2", kind:"companycam", name:"CompanyCam", base_url:"https://api.companycam.com/v2", api_key:"demo-cc-token", enabled:true },
+  ],
+};
+
+/* ==================== orgs, users & roles (multi-org demo) ==================== */
+const ORGS = { o1: "Mid-Western Commercial Roofers, Inc.", o2: "Delta Roofing Partners" };
+// each org's service area drives which states appear in filters/forms and
+// which regions the sourcing jobs pull — managed on the Team tab
+// MCR's official coverage per mid-westerncommercialroofers.com/service-areas
+const SERVICE_AREAS = {
+  o1: ["Alabama","Arkansas","Georgia","Kentucky","Louisiana","Mississippi","Missouri","North Carolina","Tennessee"],
+  o2: ["Mississippi"],
+};
+const ALIASES = { o1: "Mid-Western Commercial Roofers, Inc., Mid-Western Commercial Roofers, MWCR", o2: "Delta Roofing Partners LLC" };
+// REAL public records (verified 2026-07): MCR's identifiers and its two
+// competitively-awarded TIPS cooperative contracts.
+const PUBLIC_RECORD = {
+  o1: {
+    ids: "UEI G3R7V7DZJFV6 · CAGE 6DAR8 · SAM-registered since 2011, active through 06/12/2027",
+    vehicles: [
+      { name: "TIPS Cooperative Contract 24060401 — Roofing", detail: "Competitively awarded (RFP 240604, Aug 2024) · through 08/31/2027", url: "https://www.tips-usa.com/vendorProfile.cfm?RecordID=F7971E6AE78DE41D6F9C1BD0FCF023FD" },
+      { name: "TIPS Cooperative Contract 24060402 — Roofing (JOC)", detail: "Competitively awarded (RCSP 240604 Pt 2, Aug 2024) · through 08/31/2026", url: "https://www.tips-usa.com/vendorProfile.cfm?RecordID=F7971E6AE78DE41D6F9C1BD0FCF023FD" },
+    ],
+    note: "TIPS lists MCR serving AL, AR, TX, OK, MS, LA, TN, KY, FL, GA — TX, OK and FL are beyond the website's nine-state service area.",
+  },
+};
+// Each user sees ONLY the org(s) they're assigned to — the switcher appears
+// only for people who genuinely belong to more than one company.
+const USERS = {
+  "heath@dauphinmarketinggroup.com":  { name: "Heath",  memberships: { o1: "admin" } },
+  "sam@dauphinmarketinggroup.com":    { name: "Sam",    memberships: { o1: "super" } },
+  "casey@dauphinmarketinggroup.com":  { name: "Casey",  memberships: { o1: "member" } },
+  "dana@deltaroofingpartners.com":    { name: "Dana",   memberships: { o2: "admin" } },
+};
+const ROLE_LABEL = { admin: "Admin", super: "Super view", member: "Member" };
+// tag the seeded data as org 1, then add a small second org
+DB.jobs.forEach((j, i) => { j.org = "o1"; j.created_by = i % 3 === 1 ? "sam@dauphinmarketinggroup.com" : "heath@dauphinmarketinggroup.com"; });
+DB.awards.forEach((a) => a.org = "o1");
+DB.discovered.forEach((r) => r.org = "o1");
+DB.integrations.forEach((r) => r.org = "o1");
+DB.invites = [{ id: "v1", org: "o1", email: "newhire@dauphinmarketinggroup.com", role: "member" }];
+DB.jobs.push(
+  { id:nid(), org:"o2", created_by:"heath@dauphinmarketinggroup.com", project:"Greenville Mill Re-roof", state:"Mississippi", municipality:"Greenville", gc:"Ergon Construction", estimator:"Heath D.", project_type:"Re-roof", sqft:71000, material:"TPO", referral_type:"Vendor", vendor:"GAF", status:"Awarded - Us", value:545000, winning_bid:0, bid_date:d(22), qb:"none", df:"none", cc:"none", cc_photos:0 },
+  { id:nid(), org:"o2", created_by:"heath@dauphinmarketinggroup.com", project:"Vicksburg Port Warehouse", state:"Mississippi", municipality:"Vicksburg", gc:"W.G. Yates", estimator:"Heath D.", project_type:"Repair", sqft:33000, material:"Metal", referral_type:"Vendor", vendor:"Elevate (Firestone)", status:"Bidding", value:214000, winning_bid:0, bid_date:d(6), qb:"none", df:"none", cc:"none", cc_photos:0 },
+);
+DB.discovered.push({ id:"d5", org:"o2", source:"SAM.gov", title:"Roof Repair — USACE Vicksburg District", agency:"US Army Corps of Engineers", state:"MS", municipality:"Vicksburg", naics:"238160", est_sqft:41000, due_date:d(-9), url:"https://sam.gov/opportunities",
+  raw:{ type:"Solicitation", solicitationNumber:"W912EE26B0003", postedDate:d(7), classificationCode:"Z1DZ",
+    descriptionText:"Repair storm-damaged sections of the district headquarters roof (approx. 41,000 SF affected). Emergency turnaround; award anticipated within 30 days of bid opening.",
+    pointOfContact:{ fullName:"T. Nguyen", email:"vicksburg.contracting@usace.army.mil", phone:"(601) 631-5000" },
+    placeOfPerformance:{ city:{name:"Vicksburg"}, state:{code:"MS"} }, magnitude:"$250K – $500K" } });
+
+/* ============================ state & utils ============================ */
+const S = { user:null, org:"o1", tab:"jobs",
+  f:{ search:"", state:"All", muni:"All", material:"All", status:"All" },
+  sort:{ key:"bid_date", dir:"desc" }, scope:"Overall" };
+const roleNow = () => S.user ? S.user.memberships[S.org] : null;
+const canWrite = () => ["admin","super"].includes(roleNow());
+const isAdmin = () => roleNow() === "admin";
+const canDelete = (j) => isAdmin() || (roleNow() === "super" && j.created_by === S.user.email);
+const J = () => DB.jobs.filter(j => j.org === S.org);
+const AW = () => DB.awards.filter(a => a.org === S.org);
+const DISC = () => DB.discovered.filter(r => r.org === S.org);
+const INT = () => DB.integrations.filter(r => r.org === S.org);
+const SA = () => SERVICE_AREAS[S.org] || [];
+// public-record check for a decided job: does an award notice in the same
+// place, within ±240 days, confirm or contradict what we recorded?
+function verifyFor(j) {
+  if (j.status !== "Awarded - Us" && j.status !== "Awarded - Competitor") return null;
+  const near = AW().filter(a =>
+    a.state === j.state && a.municipality === j.municipality &&
+    Math.abs(new Date(a.event_date) - new Date(j.bid_date)) / 864e5 <= 240);
+  if (!near.length) return { kind: "none", matches: [] };
+  const wonByUs = j.status === "Awarded - Us";
+  const agrees = near.some(a => wonByUs ? a.awardee_type === "self" : a.awardee_type !== "self");
+  const conflicts = near.some(a => wonByUs ? a.awardee_type !== "self" : a.awardee_type === "self");
+  return { kind: conflicts ? "conflict" : agrees ? "confirmed" : "none", matches: near };
+}
+const $ = (sel) => document.querySelector(sel);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const money = (n) => n ? "$" + Number(n).toLocaleString() : "—";
+const sqftF = (n) => n ? Number(n).toLocaleString() + " sf" : "—";
+const daysSince = (dt) => Math.floor((Date.now() - new Date(dt + "T00:00:00")) / 864e5);
+const isAging = (j) => j.status === "Bidding" && daysSince(j.bid_date) > 30;
+const gapPct = (j) => (j.status === "Awarded - Competitor" && +j.winning_bid > 0 && +j.value > 0) ? ((+j.value - +j.winning_bid) / +j.winning_bid) * 100 : null;
+const pill = (st) => { const c = STATUS_COLORS[st] || "#7A8290"; return `<span class="pill" style="background:${c}1E;color:${c};border-color:${c}55">${esc(st)}</span>`; };
+const syncDots = (j) => [["QB",j.qb],["DF",j.df],["CC", j.cc === "linked" ? "synced" : "none"]].map(([k,st]) => {
+  const m = { synced:"#1F6FB2", pending:"#B98A2E", error:"#B4503C" }[st] || "#C3CBD6";
+  return `<span class="sync" style="color:${m};border-color:${m}55;background:${m}14" title="${k}: ${st||"none"}">${k}</span>`; }).join("");
+
+/* ============================ svg pie ============================ */
+function pieSVG(data, colorFor, handler) {
+  const total = data.reduce((s,x) => s + x.value, 0);
+  if (!total) return "";
+  let a0 = -Math.PI/2, out = "";
+  data.forEach((seg) => {
+    const a1 = a0 + (seg.value/total) * 2*Math.PI;
+    const large = (a1 - a0) > Math.PI ? 1 : 0;
+    const R = 92, cx = 110, cy = 110;
+    const x0 = cx + R*Math.cos(a0), y0 = cy + R*Math.sin(a0);
+    const x1 = cx + R*Math.cos(a1), y1 = cy + R*Math.sin(a1);
+    const path = total === seg.value
+      ? `M ${cx-R} ${cy} A ${R} ${R} 0 1 1 ${cx+R} ${cy} A ${R} ${R} 0 1 1 ${cx-R} ${cy}`
+      : `M ${cx} ${cy} L ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} Z`;
+    out += `<path d="${path}" fill="${colorFor(seg)}" stroke="#fff" stroke-width="1.5" ${handler ? `style="cursor:pointer" onclick="App.${handler}('${esc(seg.name).replace(/'/g,"\\'")}')"` : ""}><title>${esc(seg.name)}: ${seg.value}</title></path>`;
+    a0 = a1;
+  });
+  return `<svg viewBox="0 0 220 220" width="220" height="220" style="display:block;margin:0 auto">${out}</svg>`;
+}
+// horizontal bars; pass a handler name to make each row click through to its jobs
+const hbar = (rows, handler) => rows.map(r => `
+  <div class="hbarRow" ${handler ? `style="cursor:pointer" title="Click for the jobs" onclick="App.${handler}('${esc(r.full||r.name).replace(/'/g,"\\'")}')"` : ""}><span title="${esc(r.full||r.name)}">${esc(r.name)}</span>
+    <div class="hbarTrack"><div class="hbarFill" style="width:${r.rate}%;background:${r.rate>=50?"#1F6FB2":"#B4503C"}"></div></div>
+    <span style="color:var(--muted)">${r.rate}% · ${r.n} decided${handler ? " →" : ""}</span></div>`).join("");
+
+/* ==================== printable sheets & calendar reminders ==================== */
+const SHEET_CSS = `*{box-sizing:border-box}body{font:14px/1.5 -apple-system,"Segoe UI",system-ui,sans-serif;color:#1C2733;margin:0 auto;padding:32px;max-width:760px}
+h1{font-size:22px;color:#16314F;margin:0 0 2px}.sub{color:#7A8290;font-size:12px;margin:0 0 18px;border-bottom:2px solid #16314F;padding-bottom:10px}
+h2{font-size:13px;color:#16314F;text-transform:uppercase;letter-spacing:.8px;margin:18px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}.fact{padding:6px 0;border-bottom:1px solid #EEF2F7}
+.fl{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#7A8290;font-weight:600}.fv{font-size:13.5px;color:#16314F;font-weight:500}
+.descr{font-size:13px;line-height:1.6;white-space:pre-wrap;background:#F6F8FB;border:1px solid #E2E7EE;border-radius:8px;padding:12px}
+a{color:#1F6FB2}.foot{margin-top:26px;padding-top:10px;border-top:1px solid #E2E7EE;font-size:11px;color:#7A8290}
+.printBtn{position:fixed;top:14px;right:14px;background:#16314F;color:#fff;border:none;border-radius:8px;padding:10px 16px;font-size:14px;cursor:pointer}
+@media print{.printBtn{display:none}body{padding:0}}@page{margin:14mm}`;
+function openSheet(title, body) {
+  const w = window.open("", "_blank");
+  if (!w) { alert("Your browser blocked the sheet — allow pop-ups for this page, then try again."); return; }
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+'</title><style>'+SHEET_CSS+'</style></head><body>'
+    + '<button class="printBtn" onclick="window.print()">Print / Save as PDF</button>' + body
+    + '<p class="foot">Generated from WinningBid for internal use.</p>'
+    + '<scr'+'ipt>window.onload=function(){setTimeout(function(){try{window.print()}catch(e){}},300)};</scr'+'ipt></body></html>');
+  w.document.close();
+}
+const fRow = (l,v) => v==null||v===""?"":`<div class="fact"><div class="fl">${esc(l)}</div><div class="fv">${v}</div></div>`;
+function jobSheetBody(j) {
+  const g = gapPct(j);
+  const v = verifyFor(j);
+  return `<h1>${esc(j.project)}</h1><p class="sub">${esc(ORGS[S.org])} · WinningBid job sheet · generated ${new Date().toLocaleDateString()}</p>
+    <h2>Bid details</h2><div class="grid">
+    ${fRow("Location", esc(j.municipality+", "+j.state))}${fRow("Roof size", esc(sqftF(j.sqft)))}
+    ${fRow("Material / system", esc(j.material||"—"))}${fRow("Project type", esc(j.project_type||"—"))}
+    ${fRow("GC / Owner bid to", esc(j.gc||"—"))}${fRow("Estimator", esc(j.estimator||"—"))}
+    ${fRow("Referral source", j.referral_type==="Vendor"?"Vendor — "+esc(j.vendor||"—"):"Customer — "+esc(j.customer_ref||"—"))}
+    ${fRow("Our bid", esc(money(j.value)))}${fRow("Date submitted", esc(j.bid_date))}${fRow("Status", esc(j.status))}</div>
+    ${j.status==="Awarded - Competitor"?`<h2>Loss analysis</h2><div class="grid">
+      ${fRow("Winning competitor", esc(j.competitor||"—"))}${fRow("Winning bid", esc(money(j.winning_bid)))}
+      ${fRow("Why we lost", esc(j.loss_reason||"—"))}${g!==null?fRow("Price gap vs winner",(g>0?"+":"")+g.toFixed(1)+"%"):""}</div>`:""}
+    ${v?`<h2>Verification</h2><div class="grid">${fRow("Public-record verification", v.kind==="confirmed"?"CONFIRMED by public award notice":v.kind==="conflict"?"CONFLICT — public record disagrees":"Unverified")}</div>`:""}
+    <h2>Integrations</h2><div class="grid">
+    ${fRow("QuickBooks Desktop", esc(j.qb||"none"))}${fRow("Dataforma", esc(j.df||"none")+(j.df_id?" — record "+esc(j.df_id):""))}
+    ${fRow("CompanyCam", j.cc==="linked"?"Linked — "+esc(j.cc_photos||0)+" site photos":"Not linked")}</div>`;
+}
+function discSheetBody(r) {
+  const raw = r.raw||{}; const poc = raw.pointOfContact||raw.contact||null;
+  const tel = (p)=>"tel:"+String(p||"").replace(/[^+0-9]/g,"");
+  return `<h1>${esc(r.title)}</h1><p class="sub">${esc(ORGS[S.org])} · discovered bid — everything the source published · generated ${new Date().toLocaleDateString()}</p>
+    <h2>Notice details</h2><div class="grid">
+    ${fRow("Source", esc(r.source))}${fRow("Agency", esc(r.agency||"—"))}
+    ${fRow("Notice type", esc(raw.type||raw.category||"—"))}${fRow("Solicitation #", esc(raw.solicitationNumber||"—"))}
+    ${fRow("Set-aside", esc(raw.typeOfSetAsideDescription||""))}${fRow("Posted", esc(raw.postedDate||""))}
+    ${fRow("Response due", esc(r.due_date||""))}${fRow("NAICS", esc(r.naics||""))}
+    ${fRow("Est. roof size", r.est_sqft?esc(sqftF(r.est_sqft)):"")}${fRow("Est. magnitude", esc(raw.magnitude||""))}
+    ${fRow("Place of performance", esc([r.municipality,r.state].filter(Boolean).join(", ")))}
+    ${fRow("Pre-bid meeting", esc(raw.preBidMeeting||raw.walkthrough||""))}${fRow("Bond required", esc(raw.bondRequired||""))}</div>
+    ${raw.descriptionText?`<h2>Description (from the source)</h2><p class="descr">${esc(raw.descriptionText)}</p>`:""}
+    ${poc?`<h2>Point of contact</h2><div class="grid">${fRow("Name", esc(poc.fullName||poc.name||"—")+(poc.title?" — "+esc(poc.title):""))}
+      ${poc.email?fRow("Email",`<a href="mailto:${esc(poc.email)}">${esc(poc.email)}</a>`):""}
+      ${poc.phone?fRow("Phone",`<a href="${esc(tel(poc.phone))}">${esc(poc.phone)}</a>`):""}</div>`:""}
+    ${r.url&&r.url!=="#"?`<p class="src" style="font-size:12px;color:#7A8290;margin-top:16px">Original notice: <a href="${esc(r.url)}">${esc(r.url)}</a></p>`:""}`;
+}
+/* calendar reminders — Google / Outlook deep links + .ics for Apple/iOS */
+const ymdC = (s) => String(s).slice(0,10).replace(/-/g,"");
+const nextDayC = (s) => { const d=new Date(s+"T00:00:00"); d.setDate(d.getDate()+1); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`; };
+function remEvent(r, date) {
+  return { title:`Bid: ${r.title}${r.due_date?` (response due ${r.due_date})`:""}`, date,
+    details:[r.agency&&`Agency: ${r.agency}`, (r.raw&&r.raw.solicitationNumber)&&`Solicitation #: ${r.raw.solicitationNumber}`, r.due_date&&`Response due: ${r.due_date}`, r.url&&r.url!=="#"&&`Notice: ${r.url}`, "— set from WinningBid"].filter(Boolean).join("\n"),
+    location:[r.municipality,r.state].filter(Boolean).join(", ") };
+}
+function remDefault(due) {
+  const t=new Date(); t.setDate(t.getDate()+1); let d=t;
+  if (due) { const c=new Date(due+"T00:00:00"); c.setDate(c.getDate()-3); if (c>t) d=c; }
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+
+/* ============================ shell / render ============================ */
+function render() {
+  const app = $("#app");
+  if (!S.user) { app.innerHTML = loginHTML(); return; }
+  const memberships = Object.keys(S.user.memberships);
+  const tabs = [["jobs","Jobs"],["analytics","Analytics"],["discover","Discover"]];
+  if (canWrite()) tabs.push(["integrations","Integrations"]);
+  if (isAdmin()) tabs.push(["team","Team"]);
+  const orgCtl = memberships.length > 1
+    ? `<select style="width:auto;padding:6px 10px;font-size:13px" onchange="App.org(this.value)">${memberships.map(o => `<option value="${o}" ${S.org===o?"selected":""}>${esc(ORGS[o])}</option>`).join("")}</select>`
+    : `<span style="font-size:13px;color:var(--navy);font-weight:600">${esc(ORGS[S.org])}</span>`;
+  app.innerHTML = `
+    <div class="demoBar"><b>Demo mode</b> — in-memory sample data, nothing is saved. The production app runs the same UI against Supabase (multi-org, 3 roles).</div>
+    <header>
+      <div class="brandRow">
+        <svg width="26" height="26" viewBox="0 0 48 48" fill="none"><path d="M4 26 L24 8 L44 26" stroke="#1F6FB2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 24 L21 33 L36 16" stroke="#16314F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="brandName">WinningBid</span><span class="brandTag">signed in as ${esc(S.user.name)}</span>
+        <span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px">
+          ${orgCtl}
+          <span class="srcTag pub" style="font-size:11px;padding:3px 10px;border-radius:20px">${ROLE_LABEL[roleNow()]}</span>
+          <button class="signOut" style="margin-left:0" onclick="App.signOut()">Sign out</button>
+        </span>
+      </div>
+      <nav>${tabs.map(([k,l]) => `<button class="${S.tab===k?"on":""}" onclick="App.tab('${k}')">${l}</button>`).join("")}</nav>
+    </header>
+    <main id="main"></main>
+    <div id="layer"></div>`;
+  const m = $("#main");
+  if (S.tab === "jobs") { m.innerHTML = jobsHTML(); renderTable(); }
+  if (S.tab === "analytics") m.innerHTML = analyticsHTML();
+  if (S.tab === "discover") m.innerHTML = discoverHTML();
+  if (S.tab === "integrations" && canWrite()) m.innerHTML = integrationsHTML();
+  if (S.tab === "team" && isAdmin()) m.innerHTML = teamHTML();
+}
+
+/* ============================ login ============================ */
+function loginHTML() {
+  return `<div class="gate"><div class="gateCard">
+    <svg width="46" height="46" viewBox="0 0 48 48" fill="none" style="margin:0 auto;display:block"><path d="M4 26 L24 8 L44 26" stroke="#5B9BD5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 24 L21 33 L36 16" stroke="#16314F" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>WinningBid</h1><p class="sub">Commercial Roofing Bid Intelligence</p>
+    <input id="gEmail" type="email" placeholder="Email" autocomplete="off" />
+    <input id="gPw" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')App.signIn()" />
+    <button class="primary" onclick="App.signIn()">Sign in</button>
+    <div id="gErr" class="gateErr" style="display:none"></div>
+    <p class="gateHint" style="text-align:left">Demo accounts (any password) — each sees only their own company:<br>
+      <code>heath@dauphinmarketinggroup.com</code> — <b>Admin</b>, Mid-Western Commercial Roofers<br>
+      <code>sam@dauphinmarketinggroup.com</code> — <b>Super view</b>, Mid-Western<br>
+      <code>casey@dauphinmarketinggroup.com</code> — <b>Member</b> (read-only), Mid-Western<br>
+      <code>dana@deltaroofingpartners.com</code> — <b>Admin</b>, Delta Roofing Partners (separate data)<br>
+      In production, sign-up is company-delineated from the first step: invited emails are verified and join <b>only</b> the company that invited them; everyone else creates a brand-new private workspace. No data ever crosses companies.</p>
+  </div></div>`;
+}
+
+/* ============================ jobs tab ============================ */
+function filteredJobs() {
+  const f = S.f, q = f.search.trim().toLowerCase();
+  let r = J().filter(j =>
+    (f.state === "All" || j.state === f.state) &&
+    (f.muni === "All" || j.municipality === f.muni) &&
+    (f.material === "All" || j.material === f.material) &&
+    (f.status === "All" || j.status === f.status) &&
+    (!q || [j.project,j.gc,j.competitor,j.estimator,j.municipality].some(v => (v||"").toLowerCase().includes(q))));
+  const { key, dir } = S.sort;
+  r.sort((a,b) => { let av = a[key] ?? "", bv = b[key] ?? "";
+    if (key === "sqft" || key === "value") { av = +av; bv = +bv; }
+    return (av < bv ? -1 : av > bv ? 1 : 0) * (dir === "asc" ? 1 : -1); });
+  return r;
+}
+function jobsHTML() {
+  const munis = ["All", ...[...new Set(J().filter(j => S.f.state === "All" || j.state === S.f.state).map(j => j.municipality))].sort()];
+  const sel = (label, key, opts) => `<div class="fw"><span class="fl">${label}</span>
+    <select onchange="App.setF('${key}', this.value)">${opts.map(o => `<option ${S.f[key]===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+  return `
+    <div class="viewHead">
+      <div><h2 class="h2">Bid Pipeline</h2><p class="muted" id="countLine"></p></div>
+      ${canWrite() ? `<button class="primary" onclick="App.jobForm()">+ New Bid</button>` : `<span class="muted">view only</span>`}
+    </div>
+    <div class="filterBar">
+      <div class="fw grow"><span class="fl">Search</span><input value="${esc(S.f.search)}" placeholder="Project, GC, competitor, estimator…" oninput="App.setF('search', this.value)"></div>
+      ${sel("State","state",["All",...SA()])} ${sel("Municipality","muni",munis)}
+      ${sel("Material","material",["All",...MATERIALS])} ${sel("Status","status",["All",...STATUSES])}
+    </div>
+    <div id="tableZone"></div>`;
+}
+const isMobile = () => window.innerWidth <= 760;
+function renderTable() {
+  const rows = filteredJobs();
+  const cl = $("#countLine"); if (cl) cl.textContent = `${rows.length} of ${J().length} jobs · projects 10,000+ sf`;
+  const zone = $("#tableZone"); if (!zone) return;
+
+  if (isMobile()) {
+    // phones get tappable cards instead of a 11-column table
+    zone.innerHTML = rows.map(j => `
+      <button class="mCard" onclick="App.drawer('${j.id}')">
+        <div class="mCardTop"><span class="mCardTitle">${esc(j.project)}</span>${syncDots(j)}</div>
+        <div class="mCardMeta">${esc(j.municipality)}, ${esc(j.state)} · ${sqftF(j.sqft)} · ${esc(j.material)} · ${esc(j.gc||"—")}</div>
+        <div class="mCardBottom">
+          <span style="display:inline-flex;align-items:center;gap:6px">${pill(j.status)}${isAging(j)?`<span class="aging">⏱ ${daysSince(j.bid_date)}d</span>`:""}</span>
+          <span class="mCardValue">${money(j.value)}</span>
+        </div>
+        <div class="mCardWinner">${j.status==="Awarded - Us" ? "Won by us" : j.competitor ? `Lost to ${esc(j.competitor)}${j.loss_reason?` (${esc(j.loss_reason)})`:""}` : (j.referral_type==="Vendor" ? `Vendor · ${esc(j.vendor||"—")}` : `Customer · ${esc(j.customer_ref||"—")}`)}</div>
+      </button>`).join("") || `<p style="text-align:center;padding:32px;color:#9AA1AC">No jobs match these filters.</p>`;
+    return;
+  }
+
+  const arrow = (k) => S.sort.key === k ? (S.sort.dir === "asc" ? " ▲" : " ▼") : "";
+  const th = (k,l,num) => `<th class="sortable ${num?"num":""}" onclick="App.sort('${k}')">${l}${arrow(k)}</th>`;
+  $("#tableZone").innerHTML = `<div class="tableWrap"><table>
+    <thead><tr>${th("project","Project")}${th("state","State")}${th("municipality","Municipality")}${th("gc","GC / Owner")}${th("sqft","Size",1)}${th("material","Material")}${th("value","Value",1)}${th("status","Status")}<th>Winner</th><th>Sync</th><th></th></tr></thead>
+    <tbody>${rows.map(j => `
+      <tr class="click" onclick="App.drawer('${j.id}')">
+        <td class="strong">${esc(j.project)}</td><td>${esc(j.state)}</td><td>${esc(j.municipality)}</td><td>${esc(j.gc||"—")}</td>
+        <td class="num">${sqftF(j.sqft)}</td><td>${esc(j.material)}</td><td class="num">${money(j.value)}</td>
+        <td>${pill(j.status)}${isAging(j) ? `<span class="aging">⏱ ${daysSince(j.bid_date)}d</span>` : ""}</td>
+        <td>${j.status === "Awarded - Us" ? "— Us —" : j.competitor ? esc(j.competitor) + (j.loss_reason ? ` <span style="color:var(--muted)">· ${esc(j.loss_reason)}</span>` : "") : "—"}${(()=>{const v=verifyFor(j);return v&&v.kind==="confirmed"?' <span title="Confirmed by public record" style="color:var(--blue)">✓</span>':v&&v.kind==="conflict"?' <span title="Public record disagrees — open the bid" style="color:var(--red)">⚠</span>':"";})()}</td>
+        <td>${syncDots(j)}</td>
+        <td style="white-space:nowrap" onclick="event.stopPropagation()">
+          ${canWrite() ? `<button class="linkBtn" onclick="App.jobForm('${j.id}')">Edit</button>` : ""}
+          ${canDelete(j) ? `<button class="linkBtn red" onclick="App.delJob('${j.id}')">Del</button>` : ""}
+          ${!canWrite() ? `<span style="color:#C3CBD6;font-size:12px">view only</span>` : ""}</td>
+      </tr>`).join("") || `<tr><td colspan="11" style="text-align:center;padding:40px;color:#9AA1AC">No jobs match these filters.</td></tr>`}
+    </tbody></table></div>`;
+}
+
+/* ---- bid form (also used by Discover promote, prefilled) ---- */
+function jobFormHTML(j, prefill, ctx) {
+  const v = { project:"", state:SA()[0]||STATES[0], municipality:"", gc:"", estimator:"", project_type:PROJECT_TYPES[0], sqft:"", material:MATERIALS[0],
+    referral_type:"Vendor", vendor:VENDORS[0], customer_ref:"", status:"Bidding", competitor:"", loss_reason:"", value:"", winning_bid:"",
+    bid_date:new Date().toISOString().slice(0,10), due_date:"", ...(prefill||{}), ...(j||{}) };
+  const opt = (list, cur) => list.map(o => `<option ${o===cur?"selected":""}>${esc(o)}</option>`).join("");
+  const comps = [...new Set(["Apex Commercial Roofing","Summit Roofing Systems","Tri-State Roofing Co.","Heartland Commercial Roofing", ...DB.jobs.map(x=>x.competitor).filter(Boolean)])].sort();
+  return `<div class="overlay" onclick="if(event.target===this)App.closeLayer()"><div class="modal">
+    <h3>${j ? "Edit Bid" : ctx === "promote" ? "Add Discovered Bid to Pipeline" : "New Bid"}</h3>
+    ${ctx === "promote" ? `<p class="muted" style="margin:-8px 0 14px">Prefilled with what the source knows — you confirm real size, material, and value. Nothing is guessed.</p>` : ""}
+    <div class="formGrid" id="jf">
+      <label class="full">Project name<input name="project" value="${esc(v.project)}"></label>
+      <label>State<select name="state">${opt([...new Set([...SA(), v.state].filter(Boolean))], v.state)}</select></label>
+      <label>Municipality<input name="municipality" value="${esc(v.municipality)}"></label>
+      <label>GC / Owner bid to<input name="gc" value="${esc(v.gc)}"></label>
+      <label>Estimator<input name="estimator" value="${esc(v.estimator)}"></label>
+      <label>Project type<select name="project_type">${opt(PROJECT_TYPES, v.project_type)}</select></label>
+      <label>Roof size (sf) — min 10,000<input name="sqft" type="number" value="${esc(v.sqft)}"></label>
+      <label>Material<select name="material">${opt(MATERIALS, v.material)}</select></label>
+      <label>Our bid value ($)<input name="value" type="number" value="${esc(v.value)}"></label>
+      <label>Date submitted<input name="bid_date" type="date" value="${esc(v.bid_date)}"></label>
+      <label>Bid due date<input name="due_date" type="date" value="${esc(v.due_date)}"></label>
+      <label>Status<select name="status">${opt(STATUSES, v.status)}</select></label>
+      <label>Winning competitor (if lost)<select name="competitor"><option value="">— Select competitor —</option>${opt(comps, v.competitor)}</select></label>
+      <label>Winning bid ($) — if known<input name="winning_bid" type="number" value="${esc(v.winning_bid)}"></label>
+      <label>Why we lost<select name="loss_reason"><option value="">— Select reason —</option>${opt(LOSS_REASONS, v.loss_reason)}</select></label>
+    </div>
+    <div id="jfWarn" class="warn" style="display:none">Project, municipality, and a roof size of at least 10,000 sf are required.</div>
+    <div class="actions"><button class="ghost" onclick="App.closeLayer()">Cancel</button>
+      <button class="primary" onclick="App.saveJob('${j ? j.id : ""}','${ctx||""}')">Save Bid</button></div>
+  </div></div>`;
+}
+
+/* ---- detail drawer ---- */
+function drawerHTML(j) {
+  const gap = gapPct(j);
+  return `<div class="overlay side" onclick="if(event.target===this)App.closeLayer()"><aside class="drawer">
+    <button class="close" onclick="App.closeLayer()">✕</button>
+    <h3 style="margin:0 0 4px">${esc(j.project)}</h3>
+    <p class="muted">${esc(j.municipality)}, ${esc(j.state)} · ${sqftF(j.sqft)} · ${esc(j.material)} · ${esc(j.project_type||"—")}</p>
+    <p style="margin:14px 0 18px">${pill(j.status)}${isAging(j)?`<span class="aging">⏱ ${daysSince(j.bid_date)}d</span>`:""}
+      <span style="color:var(--muted);font-size:13px"> ${money(j.value)} · Submitted ${esc(j.bid_date)}</span></p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div><div class="kicker">GC / Owner</div><b>${esc(j.gc||"—")}</b></div>
+      <div><div class="kicker">Estimator</div><b>${esc(j.estimator||"—")}</b></div>
+      <div><div class="kicker">Referral source</div><b>${j.referral_type==="Vendor" ? "Vendor — "+esc(j.vendor||"—") : "Customer — "+esc(j.customer_ref||"—")}</b></div>
+      <div><div class="kicker">Winner</div><b>${j.status==="Awarded - Us" ? "Us" : esc(j.competitor||"—")}</b></div>
+    </div>
+    ${j.status === "Awarded - Competitor" ? `<div class="card" style="margin-top:16px"><h4>Loss Analysis ${j.loss_reason?`<span class="srcTag int" style="color:var(--red);background:#B4503C14;float:right">${esc(j.loss_reason)}</span>`:""}</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><div><div class="kicker">Our bid</div><b>${money(j.value)}</b></div><div><div class="kicker">Winning bid</div><b>${money(j.winning_bid)}</b></div></div>
+      <p style="font-size:12.5px;margin:10px 0 0;font-weight:600;color:${gap>0?"var(--red)":"var(--blue)"}">${gap===null?"Add the winning bid amount to see the price gap.":gap>0?`We were ${gap.toFixed(1)}% above the winning price.`:`We were ${Math.abs(gap).toFixed(1)}% below the winner — price wasn't the issue.`}</p></div>` : ""}
+    ${(()=>{
+      const v = verifyFor(j);
+      if (!v) return "";
+      const wonByUs = j.status === "Awarded - Us";
+      const badge = v.kind==="confirmed" ? '<span class="srcTag pub" style="float:right">Confirmed ✓</span>'
+                  : v.kind==="conflict" ? '<span class="srcTag" style="float:right;color:var(--red);background:#B4503C14">Conflict ⚠</span>'
+                  : '<span class="srcTag int" style="float:right">Unverified</span>';
+      const rows = v.matches.map(a => {
+        const isSelf = a.awardee_type==="self";
+        const agrees = wonByUs ? isSelf : !isSelf;
+        return `<div style="padding:8px 0;border-bottom:1px dashed var(--line)">
+          <div style="font-size:13px;color:var(--navy);font-weight:600">${esc(a.agency||"Awarding agency")} → ${esc(a.competitor)}${isSelf?' <span style="color:var(--blue)">(that’s us)</span>':""}</div>
+          <div style="font-size:12px;color:var(--muted)">${esc(a.project||"—")} · ${money(a.their_bid)} · ${esc(a.event_date)} · ${esc(a.source)} · <a href="${esc(a.url||"#")}" target="_blank" rel="noreferrer">notice</a></div>
+          <div style="font-size:12.5px;margin-top:4px;font-weight:600;color:${agrees?"var(--blue)":"var(--red)"}">${
+            agrees ? (wonByUs ? "Public record confirms this win." : "Public record corroborates the loss.")
+                   : (wonByUs ? `Public record names ${esc(a.competitor)} as the awardee — review this job.` : "Public record says WE won this one — review this job.")}</div>
+        </div>`;
+      }).join("");
+      return `<div class="card" style="margin-top:14px"><h4>Public-record verification ${badge}</h4>
+        ${v.matches.length ? rows : '<p class="muted" style="margin:0;font-size:12.5px">No public award notice found yet for this place and date window. Notices land here automatically as the sourcing jobs capture them.</p>'}
+      </div>`;
+    })()}
+    <div class="card" style="margin-top:14px">
+      <h4>CompanyCam ${j.cc==="linked"?'<span class="srcTag pub" style="float:right">Linked</span>':'<span class="srcTag int" style="float:right">Not linked</span>'}</h4>
+      ${j.cc==="linked" ? `
+        <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px">
+          ${Array.from({length:Math.min(j.cc_photos||0,5)},(_,i)=>{const h=(i*47+200)%360;return `<div style="width:64px;height:64px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;font-size:20px;background:linear-gradient(135deg,hsl(${h} 45% 62%),hsl(${h} 40% 44%))">📷</div>`;}).join("")}
+          ${j.cc_photos>5?`<div style="width:64px;height:64px;border-radius:8px;flex-shrink:0;display:grid;place-items:center;background:#F1F5FA;color:var(--navy);font-weight:700">+${j.cc_photos-5}</div>`:""}
+        </div>
+        <p class="muted" style="margin:8px 0 0;font-size:12.5px">${j.cc_photos} site photos. In production these are the crew's <b>live CompanyCam uploads</b> for the linked project — new photos appear here automatically, with a link to open the project in CompanyCam.</p>`
+      : `<p class="muted" style="margin:0;font-size:12.5px">No CompanyCam project linked.${canWrite()?" In production you search your CompanyCam projects right here and link one — its photos then show on this job.":""}</p>`}
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h4>Dataforma ${j.df==="synced"?'<span class="srcTag pub" style="float:right">Synced</span>':j.df==="error"?'<span class="srcTag" style="float:right;color:var(--red);background:#B4503C14">Error</span>':'<span class="srcTag int" style="float:right">Not pushed</span>'}</h4>
+      <p class="muted" style="margin:0 0 8px;font-size:12.5px">${j.df==="synced"?`In sync${j.df_id?` as record <b>${esc(j.df_id)}</b>`:""} — re-push after edits to update Dataforma.`:"Push this job's details (project, size, system, value, dates, customer) to Dataforma so operations picks it up without re-keying."}</p>
+      ${canWrite()?`<button class="ghost" style="padding:8px 14px" onclick="App.pushDF('${j.id}')">${j.df==="synced"?"Push update to Dataforma":"Push to Dataforma"}</button>`:""}
+    </div>
+    <div class="card" style="margin-top:14px"><h4>QuickBooks Desktop</h4><p class="muted" style="margin:0;font-size:12.5px">
+      Status: <b>${esc(j.qb||"none")}</b>. Syncs through the QuickBooks <b>Web Connector</b> on the office machine (see README → QuickBooks). QuickBooks Online is also supported for other companies.</p></div>
+    <div class="actions" style="flex-wrap:wrap">
+      ${canDelete(j) ? `<button class="ghost" style="color:var(--red);border-color:#B4503C55;margin-right:auto" onclick="App.delFromDrawer('${j.id}')">Delete</button>` : ""}
+      <button class="ghost" onclick="App.pdfJob('${j.id}')">Save as PDF</button>
+      <button class="ghost" onclick="App.closeLayer()">Close</button>${canWrite() ? `<button class="primary" onclick="App.jobForm('${j.id}')">Edit Bid</button>` : ""}</div>
+  </aside></div>`;
+}
+
+/* ============================ analytics tab ============================ */
+function analyticsHTML() {
+  const scoped = J().filter(j => S.scope === "Overall" || j.state === S.scope);
+  const decided = scoped.filter(j => j.status === "Awarded - Us" || j.status === "Awarded - Competitor");
+  const wins = decided.filter(j => j.status === "Awarded - Us").length;
+  const winRate = decided.length ? Math.round(wins/decided.length*100) : 0;
+  const dv = decided.reduce((s,j)=>s+(+j.value||0),0), wv = decided.filter(j=>j.status==="Awarded - Us").reduce((s,j)=>s+(+j.value||0),0);
+  const dollarRate = dv ? Math.round(wv/dv*100) : 0;
+  const gaps = scoped.map(gapPct).filter(g=>g!==null);
+  const avgGap = gaps.length ? gaps.reduce((a,b)=>a+b,0)/gaps.length : null;
+  const compMap = {};
+  scoped.filter(j=>j.status==="Awarded - Competitor" && j.competitor).forEach(j=>compMap[j.competitor]=(compMap[j.competitor]||0)+1);
+  const compData = Object.entries(compMap).map(([name,value])=>({name,value})).sort((a,b)=>b.value-a.value);
+  const outcome = [{name:"Won (Us)",value:wins},{name:"Lost to Competitor",value:decided.length-wins}].filter(x=>x.value>0);
+  const refData = ["Vendor","Customer"].map(rt=>{const dd=decided.filter(j=>j.referral_type===rt);const w=dd.filter(j=>j.status==="Awarded - Us").length;return {name:rt,rate:dd.length?Math.round(w/dd.length*100):0,n:dd.length};}).filter(x=>x.n);
+  const stateRates = SA().map(st=>{const dd=J().filter(j=>j.state===st&&(j.status==="Awarded - Us"||j.status==="Awarded - Competitor"));const w=dd.filter(j=>j.status==="Awarded - Us").length;return {name:st.slice(0,4),full:st,rate:dd.length?Math.round(w/dd.length*100):0,n:dd.length};}).filter(x=>x.n);
+  const stat = (l,v,c,h) => `<div class="stat" ${h?`style="cursor:pointer" role="button" title="Click to see the exact jobs behind this number" onclick="App.statList('${h}')"`:""}>
+    <div class="v" style="color:${c||"var(--navy)"}">${v}</div><div class="l">${l}${h?' <span style="color:var(--blue)">→</span>':""}</div></div>`;
+  return `
+    <div class="viewHead">
+      <div><h2 class="h2">Analytics</h2><p class="muted">Where bids are won and lost — and to whom. Click a competitor to see how they win.</p></div>
+      <div class="fw"><span class="fl">Scope</span><select onchange="App.scope(this.value)">${["Overall",...SA()].map(o=>`<option ${S.scope===o?"selected":""}>${o}</option>`).join("")}</select></div>
+    </div>
+    <div class="statRow">
+      ${stat("Total bids in scope", scoped.length, null, "scoped")} ${stat("Decided", decided.length, null, "decided")}
+      ${stat("Won", wins, "var(--blue)", "won")} ${stat("Win rate (count)", winRate+"%", winRate>=50?"var(--blue)":"var(--red)", "decided")}
+      ${stat("Win rate ($-weighted)", dollarRate+"%", dollarRate>=50?"var(--blue)":"var(--red)", "decided")}
+      ${stat("Avg price gap (lost)", avgGap===null?"—":(avgGap>0?"+":"")+avgGap.toFixed(1)+"%", avgGap===null?"":avgGap>0?"var(--red)":"var(--blue)", avgGap===null?null:"gap")}
+    </div>
+    <div class="chartGrid">
+      <div class="card"><h4>Win / Loss — ${esc(S.scope)} <span style="font-size:11.5px;color:var(--blue);font-weight:500">· click a slice for the jobs</span></h4>
+        ${pieSVG(outcome, s=>s.name==="Won (Us)"?"#1F6FB2":"#B4503C", "outcomeList")}
+        <div class="legend">${outcome.map(o=>`<span style="cursor:pointer" onclick="App.outcomeList('${o.name.replace(/'/g,"\\'")}')"><span class="dot" style="background:${o.name==="Won (Us)"?"#1F6FB2":"#B4503C"}"></span>${o.name} (${o.value})</span>`).join("")}</div>
+        <div class="compList">${outcome.map(o=>`<button class="compBtn" onclick="App.outcomeList('${o.name.replace(/'/g,"\\'")}')">${o.name} <span style="color:var(--muted)">· ${o.value} job${o.value===1?"":"s"} →</span></button>`).join("")}</div></div>
+      <div class="card"><h4>Competitors Winning Our Bids <span class="hint">· click a slice or name</span></h4>
+        ${compData.length ? pieSVG(compData, s=>PIE[compData.findIndex(c=>c.name===s.name)%PIE.length], true) : `<p class="muted">No competitor-awarded bids in scope.</p>`}
+        <div class="compList">${compData.map(c=>`<button class="compBtn" onclick="App.drill('${esc(c.name).replace(/'/g,"\\'")}')">${esc(c.name)} <span style="color:var(--muted)">· ${c.value} win${c.value===1?"":"s"} →</span></button>`).join("")}</div></div>
+      <div class="card"><h4>Win Rate by Referral Source <span style="font-size:11.5px;color:var(--blue);font-weight:500">· click for the jobs</span></h4>${hbar(refData, "refList")}</div>
+      <div class="card"><h4>Win Rate by State <span style="font-size:11.5px;color:var(--blue);font-weight:500">· click a service area</span></h4>${hbar(stateRates, "stateList")}</div>
+    </div>
+    <p class="footnote">The competitor drill-down merges your internal losses with <b>public award records</b> (the enrichment pipeline) — in this demo, Apex and Summit each have seeded public-record wins on jobs you never bid.</p>`;
+}
+
+/* ---- competitor drill-down ---- */
+function drillHTML(name) {
+  const internal = J().filter(j=>j.status==="Awarded - Competitor"&&j.competitor===name)
+    .map(j=>({project:j.project,municipality:j.municipality,state:j.state,material:j.material,their_bid:j.winning_bid,our_bid:j.value,loss_reason:j.loss_reason,sqft:j.sqft,event_date:j.bid_date,source:"internal"}));
+  const pub = AW().filter(a=>a.competitor===name && a.awardee_type!=="self").map(a=>({ ...a, isPub:true }));
+  const rows = [...internal, ...pub].sort((a,b)=>a.event_date<b.event_date?1:-1);
+  const byJur = {}; rows.forEach(r=>{const k=`${r.municipality}, ${r.state}`; byJur[k]=(byJur[k]||0)+1;});
+  const jur = Object.entries(byJur).sort((a,b)=>b[1]-a[1]);
+  const priced = rows.filter(r=>+r.their_bid>0);
+  const avgWin = priced.length ? Math.round(priced.reduce((s,r)=>s+ +r.their_bid,0)/priced.length) : null;
+  const gaps = rows.filter(r=>+r.their_bid>0&&+r.our_bid>0).map(r=>((+r.our_bid - +r.their_bid)/+r.their_bid)*100);
+  const avgGap = gaps.length ? gaps.reduce((a,b)=>a+b,0)/gaps.length : null;
+  const pubN = pub.length;
+  return `<div class="overlay side" onclick="if(event.target===this)App.closeLayer()"><aside class="drawer">
+    <button class="close" onclick="App.closeLayer()">✕</button>
+    <div class="kicker">Competitor profile</div>
+    <h3 style="margin:4px 0">${esc(name)}</h3>
+    <p class="muted">${rows.length} win${rows.length===1?"":"s"} on record${pubN?` (${pubN} from public records)`:""}</p>
+    <div class="statMini">
+      <div class="stat"><div class="v" style="color:var(--red)">${rows.length}</div><div class="l">Wins on record</div></div>
+      <div class="stat"><div class="v">${avgWin?money(avgWin):"—"}</div><div class="l">Avg winning bid</div></div>
+      <div class="stat"><div class="v" style="color:${avgGap===null?"var(--navy)":avgGap>0?"var(--red)":"var(--blue)"}">${avgGap===null?"—":(avgGap>0?"+":"")+avgGap.toFixed(1)+"%"}</div><div class="l">Avg vs our price</div></div>
+    </div>
+    <h4 style="margin:18px 0 10px;font-size:14px">Where they win</h4>
+    <div>${jur.map(([k,v])=>`<span class="jurChip"><b>${esc(k)}</b> <span style="color:var(--muted)">· ${v} win${v===1?"":"s"}</span></span>`).join("")}</div>
+    <h4 style="margin:18px 0 10px;font-size:14px">Every win on record</h4>
+    <div class="tableWrap"><table>
+      <thead><tr><th>Project</th><th>Jurisdiction</th><th>Material</th><th class="num">Their bid</th><th class="num">Our bid</th><th>Why we lost</th><th>Source</th></tr></thead>
+      <tbody>${rows.map(r=>{
+        const g = (+r.their_bid>0&&+r.our_bid>0)?((+r.our_bid-+r.their_bid)/+r.their_bid)*100:null;
+        return `<tr><td class="strong">${esc(r.project)}</td><td>${esc(r.municipality)}, ${esc(r.state)}</td><td>${esc(r.material||"—")}</td>
+        <td class="num">${money(r.their_bid)}</td>
+        <td class="num">${r.isPub?"not bid":money(r.our_bid)}${g!==null?` <span style="color:${g>0?"var(--red)":"var(--blue)"};font-size:11px">(${g>0?"+":""}${g.toFixed(0)}%)</span>`:""}</td>
+        <td>${esc(r.loss_reason||"—")}</td>
+        <td><span class="srcTag ${r.isPub?"pub":"int"}">${r.isPub?"Public record":"Internal"}</span></td></tr>`;}).join("")}
+      </tbody></table></div>
+    <p class="note"><b>Internal</b> rows are your own bid history. <b>Public record</b> rows are award notices captured
+      from state and federal portals — this competitor's pricing and agency relationships even on jobs you never bid.</p>
+  </aside></div>`;
+}
+
+/* ---- click-through job list (from any analytics chart) ---- */
+function listJobs() {
+  const L = S.list; if (!L) return [];
+  const isDecided = (j) => j.status==="Awarded - Us"||j.status==="Awarded - Competitor";
+  const scopedAll = J().filter(j => S.scope==="Overall"||j.state===S.scope);
+  const decided = scopedAll.filter(isDecided);
+  let base = decided;
+  if (L.type === "scoped") base = scopedAll;                       // every bid, incl. still-bidding
+  if (L.type === "gap") base = decided.filter(j => j.status==="Awarded - Competitor" && +j.winning_bid>0 && +j.value>0);
+  if (L.type === "state") base = J().filter(j => j.state===L.key && isDecided(j));
+  if (L.type === "ref") base = decided.filter(j => j.referral_type===L.key);
+  return base.filter(j => L.chip==="all" ? true : L.chip==="won" ? j.status==="Awarded - Us" : j.status==="Awarded - Competitor");
+}
+function jobListHTML() {
+  const L = S.list; const rows = listJobs();
+  const total = rows.reduce((s,j)=>s+(+j.value||0),0);
+  const decidedBase = (chip) => { const keep=S.list.chip; S.list.chip=chip; const n=listJobs().length; S.list.chip=keep; return n; };
+  const chip = (key,label) => `<button class="pill" style="cursor:pointer;background:${L.chip===key?"var(--navy)":"#F1F5FA"};color:${L.chip===key?"#fff":"var(--navy)"};border-color:${L.chip===key?"var(--navy)":"var(--line)"}" onclick="App.listChip('${key}')">${label} (${decidedBase(key)})</button>`;
+  return `<div class="overlay side" onclick="if(event.target===this)App.closeLayer()"><aside class="drawer" style="width:560px">
+    <button class="close" onclick="App.closeLayer()">✕</button>
+    <div class="kicker">Job list</div>
+    <h3 style="margin:4px 0">${esc(L.title)}</h3>
+    <p class="muted">${rows.length} job${rows.length===1?"":"s"} · ${money(total)} bid value</p>
+    <div style="display:flex;gap:8px;margin:12px 0 14px;flex-wrap:wrap">${chip("won","Won")}${chip("lost","Lost")}${chip("all","All")}</div>
+    <div class="tableWrap"><table>
+      <thead><tr><th>Project</th><th>Where</th><th class="num">Size</th><th class="num">Value</th><th>Date</th><th>Outcome</th></tr></thead>
+      <tbody>${rows.map(j=>`<tr class="click" onclick="App.drawer('${j.id}')">
+        <td class="strong">${esc(j.project)}${(()=>{const v=verifyFor(j);return v&&v.kind==="confirmed"?' <span style="color:var(--blue)">✓</span>':v&&v.kind==="conflict"?' <span style="color:var(--red)">⚠</span>':"";})()}</td>
+        <td>${esc(j.municipality)}, ${esc(j.state)}</td>
+        <td class="num">${sqftF(j.sqft)}</td><td class="num">${money(j.value)}</td><td>${esc(j.bid_date)}</td>
+        <td>${pill(j.status)}${j.status==="Awarded - Competitor"?` <span style="font-size:12px">${esc(j.competitor||"—")}${j.loss_reason?` <span style="color:var(--muted)">· ${esc(j.loss_reason)}</span>`:""}${(()=>{const g=gapPct(j);return g!==null?` <span style="color:${g>0?"var(--red)":"var(--blue)"};font-weight:600">(${g>0?"+":""}${g.toFixed(1)}%)</span>`:"";})()}</span>`:""}</td>
+      </tr>`).join("") || `<tr><td colspan="6" style="text-align:center;padding:32px;color:#9AA1AC">No ${L.chip==="all"?"decided":L.chip} jobs here.</td></tr>`}</tbody>
+    </table></div>
+    <p class="muted" style="margin-top:12px;font-size:12px">Click a row to open the job. The Jobs tab's Status filter (“Awarded - Us”) gives the same won-jobs view with full editing.</p>
+  </aside></div>`;
+}
+
+/* ============================ discover tab ============================ */
+// spare rows the demo "Check boards now" button can pull in
+const EXTRA_DISCOVERED = [
+  { id:"dx1", org:"o1", source:"SAM.gov", title:"Hangar 3 Roof Replacement — NAS Meridian", agency:"Dept. of the Navy", state:"MS", municipality:"Meridian", naics:"238160", est_sqft:96000, due_date:d(-18), url:"https://sam.gov/opportunities",
+    raw:{ type:"Solicitation", solicitationNumber:"N6945026B0031", typeOfSetAsideDescription:"Total Small Business Set-Aside", postedDate:d(0), classificationCode:"Z1DZ",
+      descriptionText:"Complete replacement of Hangar 3 roof system (approx. 96,000 SF standing-seam metal over purlins), including fall-protection anchors and translucent panel replacement.",
+      pointOfContact:{ fullName:"R. Caldwell", email:"meridian.contracting@navy.mil", phone:"(601) 679-2211" },
+      placeOfPerformance:{ city:{name:"Meridian"}, state:{code:"MS"} }, magnitude:"$1M – $5M" } },
+  { id:"dx2", org:"o1", source:"Memphis-Shelby Schools Bid Board", title:"Raleigh-Egypt MS Cafeteria Roof", agency:"Memphis-Shelby County Schools", state:"TN", municipality:"Memphis", naics:"238160", est_sqft:18000, due_date:d(-22), url:"#",
+    raw:{ category:"Invitation to Bid", solicitationNumber:"ITB 26-0171", postedDate:d(0), bondRequired:"5% bid bond",
+      descriptionText:"Cafeteria and kitchen roof replacement, approx. 18,000 SF; TPO over new tapered insulation. Alternates for kitchen exhaust curb replacement.",
+      contact:{ name:"Procurement Services", email:"bids@scsk12.org", phone:"(901) 416-5376" } } },
+];
+function discoverHTML() {
+  const rows = DISC();
+  const last = S.lastSourced ? new Date(S.lastSourced).toLocaleString() : "last night, 11:00 PM (nightly sweep)";
+  return `
+    <div class="viewHead"><div><h2 class="h2">Discover Bids</h2>
+      <p class="muted">Public roofing projects 10,000+ sf across your service area · ${rows.length} awaiting review · boards last checked ${esc(last)}</p></div>
+      ${canWrite()?`<button class="primary" id="chkBtn" onclick="App.checkBoards()">Check boards now</button>`:""}</div>
+    <p class="muted" style="margin:0 0 14px">The boards are swept automatically <b>once per day at end of day</b> (SAM.gov's free API plus every enabled board on the Integrations tab); “Check boards now” runs the same sweep on demand. Review each and promote it into your pipeline, or dismiss it.</p>
+    <div id="discBanner"></div>
+    ${rows.length ? `<div class="tableWrap"><table>
+      <thead><tr><th>Source</th><th>Title</th><th>Agency</th><th>State</th><th>Est. size</th><th>Due</th><th></th></tr></thead>
+      <tbody>${rows.map(r=>`<tr class="click" onclick="App.discDetail('${r.id}')">
+        <td><span class="srcTag int">${esc(r.source)}</span></td>
+        <td class="strong"><span style="color:var(--blue);cursor:pointer">${esc(r.title)}</span></td><td>${esc(r.agency||"—")}</td><td>${esc(r.state||"—")}</td>
+        <td>${r.est_sqft?sqftF(r.est_sqft):"—"}</td><td>${esc(r.due_date||"—")}</td>
+        <td style="white-space:nowrap" onclick="event.stopPropagation()">${canWrite()
+          ? `<button class="primary sm" onclick="App.promote('${r.id}')">Add to pipeline</button>
+             <button class="linkBtn" onclick="App.dismiss('${r.id}')">Dismiss</button>`
+          : `<span style="color:#C3CBD6;font-size:12px">view only</span>`}</td></tr>`).join("")}
+      </tbody></table></div>`
+    : `<div class="card"><p class="muted" style="margin:0">Nothing new in the queue. The sourcing jobs run daily — check back tomorrow.</p></div>`}`;
+}
+
+/* ---- discovered-bid detail: everything the source published ---- */
+function discDrawerHTML(r) {
+  const raw = r.raw || {};
+  const poc = raw.pointOfContact || raw.contact || null;
+  const pop = raw.placeOfPerformance;
+  const popText = pop ? [pop.city&&(pop.city.name||pop.city), pop.state&&(pop.state.code||pop.state), pop.zip].filter(Boolean).join(", ") : null;
+  const facts = [
+    ["Notice type", raw.type||raw.category], ["Solicitation #", raw.solicitationNumber],
+    ["Set-aside", raw.typeOfSetAsideDescription], ["Posted", raw.postedDate],
+    ["Response due", r.due_date], ["Classification", raw.classificationCode],
+    ["NAICS", r.naics], ["Est. roof size", r.est_sqft?sqftF(r.est_sqft):null],
+    ["Est. magnitude", raw.magnitude],
+    ["Place of performance", popText || [r.municipality,r.state].filter(Boolean).join(", ")],
+    ["Pre-bid meeting", raw.preBidMeeting||raw.walkthrough], ["Bond required", raw.bondRequired],
+  ].filter(([,v])=>v);
+  return `<div class="overlay side" onclick="if(event.target===this)App.closeLayer()"><aside class="drawer" style="width:560px">
+    <button class="close" onclick="App.closeLayer()">✕</button>
+    <span class="srcChip" style="font-size:11px;font-weight:700;color:var(--navy);background:#EEF2F7;border-radius:5px;padding:2px 7px">${esc(r.source)}</span>
+    <h3 style="margin:8px 0 4px">${esc(r.title)}</h3>
+    <p class="muted">${esc(r.agency||"—")}${r.municipality?` · ${esc(r.municipality)}`:""}${r.state?`, ${esc(r.state)}`:""}</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0">
+      ${facts.map(([l,v])=>`<div><div class="kicker">${esc(l)}</div><div style="font-size:13.5px;color:var(--navy);font-weight:500">${esc(v)}</div></div>`).join("")}
+    </div>
+    ${raw.descriptionText?`<div class="card"><h4 style="font-size:14px">Description (from the source)</h4>
+      <p style="font-size:12.5px;color:#33414F;line-height:1.6;margin:0;white-space:pre-wrap">${esc(raw.descriptionText)}</p></div>`:""}
+    ${poc?`<div class="card" style="margin-top:12px"><h4 style="font-size:14px">Point of contact</h4>
+      <p style="font-size:12.5px;color:#33414F;margin:0;line-height:1.7"><b>${esc(poc.fullName||poc.name||"—")}</b>${poc.title?` — ${esc(poc.title)}`:""}<br>
+      ${poc.email?`Email: <a href="mailto:${esc(poc.email)}">${esc(poc.email)}</a><br>`:""}${poc.phone?`Phone: <a href="tel:${esc(String(poc.phone).replace(/[^+0-9]/g,""))}">${esc(poc.phone)}</a>`:""}</p></div>`:""}
+    <div class="card" style="margin-top:12px"><h4 style="font-size:14px">Bid reminder ${r.due_date?`<span style="float:right;font-size:12px;color:var(--muted);font-weight:400">response due ${esc(r.due_date)}</span>`:""}</h4>
+      <label style="display:block;font-size:12px;color:var(--muted);margin:0 0 10px">Remind me on
+        <input id="remDate" type="date" value="${remDefault(r.due_date)}" style="margin-top:4px"></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="ghost" style="padding:8px 12px" onclick="App.remind('${r.id}','google')">Google Calendar</button>
+        <button class="ghost" style="padding:8px 12px" onclick="App.remind('${r.id}','outlook')">Outlook</button>
+        <button class="ghost" style="padding:8px 12px" onclick="App.remind('${r.id}','ics')">Apple / iOS (.ics)</button>
+      </div>
+      <p class="muted" style="font-size:12px;margin:8px 0 0">Google and Outlook open a prefilled event; the .ics file opens straight into Calendar on an iPhone.</p>
+    </div>
+    <p class="muted" style="font-size:12px;margin-top:14px;line-height:1.6">This is everything the source published for this notice — plan-room documents and full specs live behind the original posting.
+      ${r.url&&r.url!=="#"?`<a href="${esc(r.url)}" target="_blank" rel="noreferrer"><b>Open the original notice ↗</b></a>`:""}</p>
+    <div class="actions" style="flex-wrap:wrap">
+      ${canWrite()?`<button class="ghost" style="margin-right:auto" onclick="App.closeLayer();App.dismiss('${r.id}')">Dismiss</button>`:""}
+      <button class="ghost" onclick="App.pdfDisc('${r.id}')">Save as PDF</button>
+      <button class="ghost" onclick="App.closeLayer()">Close</button>
+      ${canWrite()?`<button class="primary" onclick="App.closeLayer();App.promote('${r.id}')">Add to pipeline</button>`:""}
+    </div>
+  </aside></div>`;
+}
+
+/* ============================ integrations tab ============================ */
+const AUTH_TYPES = [["header-x-api-key","Header: X-API-Key"],["header-bearer","Header: Authorization Bearer"],["query-api_key","Query param: ?api_key="],["none","No auth (public feed)"]];
+const VENDOR_KINDS = [
+  { kind:"companycam", label:"CompanyCam", hint:"REST API token — linked-project photos show in the job drawer." },
+  { kind:"quickbooks-desktop", label:"QuickBooks Desktop", hint:"MCR uses Desktop: syncs via the QuickBooks Web Connector on the office machine (docs/quickbooks-setup.md)." },
+  { kind:"quickbooks-online", label:"QuickBooks Online", hint:"For companies on QBO: Intuit OAuth app credentials. Leave empty when the org uses Desktop." },
+  { kind:"dataforma", label:"Dataforma", hint:"API base URL + key — powers \"Push to Dataforma\" in the job drawer." }];
+function integrationsHTML() {
+  const ro = !isAdmin(); // supers get read-only
+  const boards = INT().filter(r=>r.kind==="bid-board");
+  const vendorRow = (k) => INT().find(r=>r.kind===k);
+  return `
+    <div class="viewHead"><div><h2 class="h2">Integrations</h2>
+      <p class="muted">Bring your own APIs — bid boards feed the Discover queue; vendor credentials power the sync badges.</p></div></div>
+    <div id="intBanner"></div>
+    <div class="card">
+      <h4 style="font-size:16px">Bid boards &amp; sourcing APIs</h4>
+      <p class="muted" style="margin:0 0 14px">Add any bid board or procurement API you have access to — municipal boards, school-district RFP feeds, aggregator APIs.
+        The daily sourcing job polls every <b>enabled</b> board and drops new roofing projects into Discover.
+        <b>Never store portal usernames/passwords here</b> — those belong in Supabase Edge Function secrets.</p>
+      ${boards.length ? `<div class="tableWrap"><table>
+        <thead><tr><th>Board</th><th>API URL</th><th>Auth</th><th>States</th><th>Status</th><th></th></tr></thead>
+        <tbody>${boards.map(b=>`<tr>
+          <td class="strong">${esc(b.name)}${b.notes?`<div style="font-size:11px;color:var(--muted);font-weight:400">${esc(b.notes)}</div>`:""}</td>
+          <td style="max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(b.base_url)}">${esc(b.base_url)}</td>
+          <td>${esc((AUTH_TYPES.find(([v])=>v===b.auth_type)||[])[1]||b.auth_type)}${b.api_key?" · key set":" · no key"}</td>
+          <td>${esc(b.states||"—")}</td>
+          <td><button class="pillBtn ${b.enabled?"on":"off"}" ${ro?"disabled":""} onclick="App.toggleBoard('${b.id}')">${b.enabled?"Enabled":"Paused"}</button></td>
+          <td style="white-space:nowrap">${ro?"":`<button class="linkBtn" onclick="App.boardForm('${b.id}')">Edit</button>
+          <button class="linkBtn red" onclick="App.removeBoard('${b.id}')">Remove</button>`}</td></tr>`).join("")}
+        </tbody></table></div>` : `<p class="muted">No custom boards yet${ro?".":" — add your first one below."}</p>`}
+      ${ro?`<p class="muted" style="margin-top:12px">You have view access — only admins can change integrations.</p>`:`<div style="margin-top:12px"><button class="primary" onclick="App.boardForm()">+ Add board</button></div>`}
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h4 style="font-size:16px">Vendor integrations</h4>
+      <p class="muted" style="margin:0 0 14px">Credentials for the systems behind the <b>QB / DF / CC</b> badges on each bid. Keys are visible to both operators.</p>
+      <div class="vendorGrid">${VENDOR_KINDS.map(v=>{
+        const row = vendorRow(v.kind);
+        return `<div class="vendorCard"><div><span class="nm">${v.label}</span>
+          <span class="st" style="color:${row&&row.api_key?"var(--blue)":"var(--muted)"}">${row&&row.api_key?"Configured":"Not configured"}</span></div>
+          <label style="font-size:12px;color:var(--muted)">API base URL (optional)<input id="vb_${v.kind}" ${ro?"disabled":""} value="${esc(row?.base_url||"")}" placeholder="https://api…"></label>
+          <label style="font-size:12px;color:var(--muted)">API key / token<input id="vk_${v.kind}" ${ro?"disabled":""} type="password" value="${esc(row?.api_key||"")}" placeholder="paste key"></label>
+          <p class="hint">${v.hint}</p>
+          ${ro?"":`<button class="primary" onclick="App.saveVendor('${v.kind}','${v.label}')">Save</button>`}</div>`;}).join("")}
+      </div>
+    </div>`;
+}
+/* ============================ team tab (admin) ============================ */
+const US_STATE_NAMES = ["Alabama","Alaska","Arizona","Arkansas","California","Colorado","Connecticut","Delaware","Florida","Georgia","Hawaii","Idaho","Illinois","Indiana","Iowa","Kansas","Kentucky","Louisiana","Maine","Maryland","Massachusetts","Michigan","Minnesota","Mississippi","Missouri","Montana","Nebraska","Nevada","New Hampshire","New Jersey","New Mexico","New York","North Carolina","North Dakota","Ohio","Oklahoma","Oregon","Pennsylvania","Rhode Island","South Carolina","South Dakota","Tennessee","Texas","Utah","Vermont","Virginia","Washington","West Virginia","Wisconsin","Wyoming"];
+function serviceAreaCardHTML() {
+  const areas = SA();
+  return `<div class="card" style="margin-top:16px">
+    <h4 style="font-size:16px">Service area</h4>
+    <p class="muted" style="margin:0 0 14px">Where ${esc(ORGS[S.org])} works. Drives the state choices in filters and the bid form,
+      and tells the sourcing jobs which regions to pull public bids for. (Production also supports county / municipality / zip granularity.)</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      ${areas.map(st => `<span class="jurChip" style="display:inline-flex;align-items:center;gap:6px;margin:0"><b>${esc(st)}</b>
+        <button class="linkBtn red" style="min-height:0;padding:0 2px" title="Remove" onclick="App.removeArea('${esc(st)}')">✕</button></span>`).join("")}
+      ${areas.length ? "" : '<span class="muted">No service area set.</span>'}
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+      <div class="fw"><span class="fl">State</span><select id="areaState">${US_STATE_NAMES.filter(s=>!areas.includes(s)).map(s=>`<option>${s}</option>`).join("")}</select></div>
+      <button class="primary" onclick="App.addArea()">+ Add state</button>
+    </div>
+    <p class="muted" style="margin:14px 0 0;font-size:12px"><b>Company names on public records:</b> ${esc(ALIASES[S.org]||"—")} —
+      award notices naming any of these are classified as <b>your</b> wins and used for outcome verification.</p>
+  </div>
+  ${PUBLIC_RECORD[S.org] ? `<div class="card" style="margin-top:16px">
+    <h4 style="font-size:16px">On the public record <span class="srcTag pub" style="float:right">Verified 2026-07</span></h4>
+    <p class="muted" style="margin:0 0 10px;font-size:12.5px">${esc(PUBLIC_RECORD[S.org].ids)}</p>
+    ${PUBLIC_RECORD[S.org].vehicles.map(v=>`<div style="padding:8px 0;border-top:1px dashed var(--line)">
+      <div style="font-size:13px;font-weight:600;color:var(--navy)">${esc(v.name)}</div>
+      <div style="font-size:12px;color:var(--muted)">${esc(v.detail)} · <a href="${esc(v.url)}" target="_blank" rel="noreferrer">source</a></div>
+    </div>`).join("")}
+    <p class="muted" style="margin:10px 0 0;font-size:12px">${esc(PUBLIC_RECORD[S.org].note)}</p>
+  </div>`:""}`;
+}
+function teamHTML() {
+  const members = Object.entries(USERS).filter(([,u]) => u.memberships[S.org]).map(([email,u]) => ({ email, name:u.name, role:u.memberships[S.org] }));
+  const invites = DB.invites.filter(v => v.org === S.org);
+  const admins = members.filter(m => m.role === "admin").length;
+  const roleSel = (m) => `<select style="width:auto;padding:6px 10px;font-size:13px" ${m.email===S.user.email&&admins===1?"disabled":""}
+      onchange="App.setRole('${m.email}', this.value)">
+      ${Object.entries(ROLE_LABEL).map(([v,l])=>`<option value="${v}" ${m.role===v?"selected":""}>${l}</option>`).join("")}</select>`;
+  return `
+    <div class="viewHead"><div><h2 class="h2">Team — ${esc(ORGS[S.org])}</h2>
+      <p class="muted">${members.length} seat${members.length===1?"":"s"} · ${invites.length} pending invite${invites.length===1?"":"s"}</p></div></div>
+    <div id="teamBanner"></div>
+    <div class="card">
+      <h4 style="font-size:16px">Members</h4>
+      <div class="tableWrap"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th></th></tr></thead>
+        <tbody>${members.map(m=>`<tr>
+          <td class="strong">${esc(m.name)}${m.email===S.user.email?' <span style="color:var(--muted);font-weight:400">(you)</span>':""}</td>
+          <td>${esc(m.email)}</td><td>${roleSel(m)}</td>
+          <td>${m.email===S.user.email&&admins===1?"":`<button class="linkBtn red" onclick="App.removeMember('${m.email}')">Remove</button>`}</td>
+        </tr>`).join("")}</tbody></table></div>
+      <p class="muted" style="margin:12px 0 0;font-size:12px"><b>Admin</b> — everything, incl. deletes, team, integrations. <b>Super view</b> — sees everything, adds/edits, deletes only their own entries. <b>Member</b> — read-only.</p>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h4 style="font-size:16px">Invite someone</h4>
+      <p class="muted" style="margin:0 0 14px">They join automatically the moment they sign up (or next sign in) with this email — no link to send.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="fw grow"><span class="fl">Email</span><input id="invEmail" type="email" placeholder="teammate@company.com"></div>
+        <div class="fw"><span class="fl">Role</span><select id="invRole">${Object.entries(ROLE_LABEL).map(([v,l])=>`<option value="${v}">${l}</option>`).join("")}</select></div>
+        <button class="primary" onclick="App.invite()">Invite</button>
+      </div>
+      ${invites.length?`<div class="tableWrap" style="margin-top:14px"><table><tbody>
+        ${invites.map(v=>`<tr><td class="strong">${esc(v.email)}</td><td>${ROLE_LABEL[v.role]}</td>
+          <td style="text-align:right"><button class="linkBtn red" onclick="App.revokeInvite('${v.id}')">Revoke</button></td></tr>`).join("")}
+      </tbody></table></div>`:""}
+    </div>
+    ${serviceAreaCardHTML()}`;
+}
+
+function boardFormHTML(b) {
+  const v = { name:"", base_url:"", api_key:"", auth_type:"header-x-api-key", states:"", notes:"", ...(b||{}) };
+  return `<div class="overlay" onclick="if(event.target===this)App.closeLayer()"><div class="modal" style="width:560px">
+    <h3>${b ? "Edit board" : "Add a board"}</h3>
+    <div class="formGrid" id="bf">
+      <label class="full">Name<input name="name" value="${esc(v.name)}" placeholder="e.g. Memphis-Shelby Schools Bid Board"></label>
+      <label class="full">API URL (returns JSON)<input name="base_url" value="${esc(v.base_url)}" placeholder="https://bids.example.gov/api/solicitations"></label>
+      <label>API key / token (optional)<input name="api_key" value="${esc(v.api_key)}" placeholder="paste key"></label>
+      <label>How the key is sent<select name="auth_type">${AUTH_TYPES.map(([val,l])=>`<option value="${val}" ${val===v.auth_type?"selected":""}>${l}</option>`).join("")}</select></label>
+      <label>States covered (optional)<input name="states" value="${esc(v.states)}" placeholder="TN, MS"></label>
+      <label>Notes (optional)<input name="notes" value="${esc(v.notes)}" placeholder="What this board covers"></label>
+    </div>
+    <div id="bfWarn" class="warn" style="display:none">A board needs at least a name and an API URL.</div>
+    <div class="actions"><button class="ghost" onclick="App.closeLayer()">Cancel</button>
+      <button class="primary" onclick="App.saveBoard('${b ? b.id : ""}')">${b ? "Save changes" : "+ Add board"}</button></div>
+  </div></div>`;
+}
+
+/* ============================ actions ============================ */
+let searchTimer = null;
+const App = {
+  signIn() {
+    const email = $("#gEmail").value.trim().toLowerCase(), pw = $("#gPw").value;
+    const u = USERS[email];
+    const err = $("#gErr");
+    if (!u) { err.textContent = "No account with that email (see demo accounts below)."; err.style.display = "block"; return; }
+    if (!pw) { err.textContent = "Enter any password (demo)."; err.style.display = "block"; return; }
+    S.user = { email, ...u }; S.org = Object.keys(u.memberships)[0]; S.tab = "jobs"; render();
+  },
+  signOut() { S.user = null; render(); },
+  tab(t) { S.tab = t; render(); },
+  org(o) { S.org = o; S.tab = "jobs"; S.scope = "Overall"; render(); },
+  scope(v) { S.scope = v; render(); },
+  setF(k, v) {
+    S.f[k] = v;
+    if (k === "state") { S.f.muni = "All"; render(); setTimeout(renderTable, 0); return; }
+    if (k === "search") { clearTimeout(searchTimer); searchTimer = setTimeout(renderTable, 120); return; } // table-only rerender keeps focus
+    renderTable();
+  },
+  sort(k) { if (S.sort.key === k) S.sort.dir = S.sort.dir === "asc" ? "desc" : "asc"; else S.sort = { key:k, dir:"asc" }; renderTable(); },
+  renderTable,
+  closeLayer() { $("#layer").innerHTML = ""; },
+  drawer(id) { const j = DB.jobs.find(x=>x.id===id); if (j) $("#layer").innerHTML = drawerHTML(j); },
+  jobForm(id, ctx) {
+    const j = id ? DB.jobs.find(x=>x.id===id) : null;
+    $("#layer").innerHTML = jobFormHTML(j, App._prefill, ctx); App._prefill = null;
+  },
+  saveJob(id, ctx) {
+    const f = Object.fromEntries([...document.querySelectorAll("#jf [name]")].map(el=>[el.name, el.value]));
+    if (!f.project.trim() || !f.municipality.trim() || +f.sqft < 10000) { $("#jfWarn").style.display = "block"; return; }
+    const rec = { ...f, sqft:+f.sqft, value:+f.value||0, winning_bid:+f.winning_bid||0 };
+    if (id) Object.assign(DB.jobs.find(x=>x.id===id), rec);
+    else DB.jobs.unshift({ id:nid(), org:S.org, created_by:S.user.email, qb:"none", df:"none", cc:"none", cc_photos:0, referral_type:"Vendor", vendor:VENDORS[0], ...rec });
+    if (ctx === "promote" && App._promotingId) {
+      DB.discovered = DB.discovered.filter(r=>r.id!==App._promotingId); App._promotingId = null;
+      App.closeLayer(); S.tab = "jobs"; render(); return;
+    }
+    App.closeLayer(); if (S.tab === "jobs") renderTable(); else render();
+  },
+  delJob(id) {
+    const j = DB.jobs.find(x=>x.id===id);
+    if (j && confirm(`Delete "${j.project}"? This can't be undone.`)) { DB.jobs = DB.jobs.filter(x=>x.id!==id); renderTable(); }
+  },
+  delFromDrawer(id) { App.closeLayer(); App.delJob(id); },
+  pushDF(id) {
+    const j = DB.jobs.find(x=>x.id===id); if (!j) return;
+    j.df = "synced"; j.df_id = "DF-" + String(id).replace(/\D/g,"").padStart(4,"0");
+    App.drawer(id); if (S.tab === "jobs") renderTable();
+  },
+  drill(name) { $("#layer").innerHTML = drillHTML(name); },
+  outcomeList(name) {
+    S.list = { type:"outcome", title:`${S.scope} — decided bids`, chip: String(name).startsWith("Won") ? "won" : "lost" };
+    $("#layer").innerHTML = jobListHTML();
+  },
+  statList(kind) {
+    const t = {
+      scoped:  { type:"scoped",  title:`${S.scope} — every bid in scope`, chip:"all" },
+      decided: { type:"outcome", title:`${S.scope} — decided bids`, chip:"all" },
+      won:     { type:"outcome", title:`${S.scope} — decided bids`, chip:"won" },
+      gap:     { type:"gap",     title:`${S.scope} — lost bids with a known winning price`, chip:"lost" },
+    }[kind];
+    if (t) { S.list = t; $("#layer").innerHTML = jobListHTML(); }
+  },
+  stateList(st) { S.list = { type:"state", key:st, title:`${st} — decided bids`, chip:"won" }; $("#layer").innerHTML = jobListHTML(); },
+  refList(rt) { S.list = { type:"ref", key:rt, title:`${rt} referrals — decided bids`, chip:"won" }; $("#layer").innerHTML = jobListHTML(); },
+  listChip(c) { if (S.list) { S.list.chip = c; $("#layer").innerHTML = jobListHTML(); } },
+  promote(id) {
+    const r = DB.discovered.find(x=>x.id===id); if (!r) return;
+    App._promotingId = id;
+    const ABBR = { AL:"Alabama", AR:"Arkansas", GA:"Georgia", KY:"Kentucky", LA:"Louisiana", MS:"Mississippi", MO:"Missouri", NC:"North Carolina", TN:"Tennessee" };
+    App._prefill = { project:r.title, state:ABBR[r.state]||r.state, municipality:r.municipality||"", gc:r.agency||"", sqft:r.est_sqft||"", due_date:r.due_date||"" };
+    App.jobForm(null, "promote");
+  },
+  dismiss(id) { DB.discovered = DB.discovered.filter(r=>r.id!==id); render(); },
+  discDetail(id) { const r = DB.discovered.find(x=>x.id===id); if (r) $("#layer").innerHTML = discDrawerHTML(r); },
+  checkBoards() {
+    const btn = $("#chkBtn"); if (btn) { btn.disabled = true; btn.textContent = "Checking the boards…"; }
+    setTimeout(() => {
+      const next = EXTRA_DISCOVERED.find(x => !DB.discovered.some(r => r.id === x.id) && x.org === S.org);
+      if (next) DB.discovered.push(next);
+      S.lastSourced = Date.now();
+      render();
+      const banner = $("#discBanner");
+      if (banner) banner.innerHTML = `<div class="banner ok">Boards checked — SAM.gov: scanned ${34+Math.floor(Math.random()*9)}, ${next&&next.source==="SAM.gov"?1:0} new · custom boards (1): ${next&&next.source!=="SAM.gov"?1:0} new${next?` — <b>${esc(next.title)}</b> added below.`:" — nothing new since the last sweep."}</div>`;
+    }, 900);
+  },
+  pdfJob(id) { const j = DB.jobs.find(x=>x.id===id); if (j) openSheet(j.project + " — job sheet", jobSheetBody(j)); },
+  pdfDisc(id) { const r = DB.discovered.find(x=>x.id===id); if (r) openSheet(r.title + " — bid notice", discSheetBody(r)); },
+  remind(id, kind) {
+    const r = DB.discovered.find(x=>x.id===id); if (!r) return;
+    const dateEl = document.querySelector("#remDate");
+    const ev = remEvent(r, (dateEl && dateEl.value) || remDefault(r.due_date));
+    if (kind === "google") {
+      const p = new URLSearchParams({ action:"TEMPLATE", text:ev.title, dates:`${ymdC(ev.date)}/${nextDayC(ev.date)}`, details:ev.details, location:ev.location });
+      window.open("https://calendar.google.com/calendar/render?"+p, "_blank");
+    } else if (kind === "outlook") {
+      const p = new URLSearchParams({ path:"/calendar/action/compose", rru:"addevent", subject:ev.title, startdt:ev.date, enddt:ev.date, allday:"true", body:ev.details, location:ev.location });
+      window.open("https://outlook.live.com/calendar/0/deeplink/compose?"+p, "_blank");
+    } else {
+      const escI = (s)=>String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\n/g,"\\n");
+      const stamp = new Date().toISOString().replace(/[-:.]/g,"").slice(0,15)+"Z";
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//WinningBid//bid-reminder//EN","BEGIN:VEVENT",
+        `UID:${stamp}-${Math.random().toString(36).slice(2)}@winningbid`,`DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ymdC(ev.date)}`,`DTEND;VALUE=DATE:${nextDayC(ev.date)}`,
+        `SUMMARY:${escI(ev.title)}`,`DESCRIPTION:${escI(ev.details)}`, ev.location?`LOCATION:${escI(ev.location)}`:null,
+        "BEGIN:VALARM","TRIGGER:PT9H","ACTION:DISPLAY",`DESCRIPTION:${escI(ev.title)}`,"END:VALARM","END:VEVENT","END:VCALENDAR"].filter(Boolean).join("\r\n");
+      const blob = new Blob([ics], { type:"text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob); const a = document.createElement("a");
+      a.href = url; a.download = "bid-reminder.ics"; document.body.appendChild(a); a.click();
+      document.body.removeChild(a); URL.revokeObjectURL(url);
+    }
+  },
+  boardForm(id) { const b = id ? DB.integrations.find(x=>x.id===id) : null; $("#layer").innerHTML = boardFormHTML(b); },
+  saveBoard(id) {
+    const f = Object.fromEntries([...document.querySelectorAll("#bf [name]")].map(el=>[el.name, el.value.trim()]));
+    if (!f.name || !f.base_url) { $("#bfWarn").style.display = "block"; return; }
+    if (id) Object.assign(DB.integrations.find(x=>x.id===id), f);
+    else DB.integrations.push({ id:"i"+Date.now(), org:S.org, kind:"bid-board", enabled:true, ...f });
+    App.closeLayer(); render();
+    $("#intBanner").innerHTML = `<div class="banner ok">${id ? "Board updated." : "Board added — the daily sourcing job will start polling it."}</div>`;
+  },
+  toggleBoard(id) { const b = DB.integrations.find(x=>x.id===id); b.enabled = !b.enabled; render(); },
+  removeBoard(id) {
+    const b = DB.integrations.find(x=>x.id===id);
+    if (b && confirm(`Remove "${b.name}"? The sourcing job will stop polling it.`)) { DB.integrations = DB.integrations.filter(x=>x.id!==id); render(); }
+  },
+  saveVendor(kind, label) {
+    const base_url = $("#vb_"+kind).value.trim(), api_key = $("#vk_"+kind).value.trim();
+    const row = DB.integrations.find(r=>r.kind===kind&&r.org===S.org);
+    if (row) Object.assign(row, { base_url, api_key });
+    else DB.integrations.push({ id:"i"+Date.now(), org:S.org, kind, name:label, base_url, api_key, enabled:true });
+    render(); $("#intBanner").innerHTML = `<div class="banner ok">${label} settings saved.</div>`;
+  },
+  /* ---- team (admin, demo-local) ---- */
+  setRole(email, role) { USERS[email].memberships[S.org] = role; render(); },
+  removeMember(email) {
+    const u = USERS[email];
+    if (u && confirm(`Remove ${u.name} (${email}) from ${ORGS[S.org]}?`)) { delete u.memberships[S.org]; render(); }
+  },
+  invite() {
+    const email = $("#invEmail").value.trim().toLowerCase(), role = $("#invRole").value;
+    if (!/^\S+@\S+\.\S+$/.test(email)) { alert("Enter a valid email address."); return; }
+    DB.invites.push({ id:"v"+Date.now(), org:S.org, email, role });
+    render();
+    $("#teamBanner").innerHTML = `<div class="banner ok">Invite recorded for ${esc(email)} — in production they'd join automatically as ${ROLE_LABEL[role]} when they sign up with that email.</div>`;
+  },
+  revokeInvite(id) { DB.invites = DB.invites.filter(v=>v.id!==id); render(); },
+  addArea() {
+    const st = $("#areaState").value;
+    if (st && !SERVICE_AREAS[S.org].includes(st)) { SERVICE_AREAS[S.org].push(st); SERVICE_AREAS[S.org].sort(); }
+    render();
+    $("#teamBanner").innerHTML = `<div class="banner ok">Service area updated — filters, the bid form, and the sourcing jobs now include ${esc(st)}.</div>`;
+  },
+  removeArea(st) {
+    if (!confirm(`Remove ${st} from the service area? Existing bids there stay; it just leaves the pickers and sourcing.`)) return;
+    SERVICE_AREAS[S.org] = SERVICE_AREAS[S.org].filter(x=>x!==st);
+    if (S.scope === st) S.scope = "Overall";
+    render();
+  },
+  _prefill:null, _promotingId:null,
+};
+window.App = App;
+
+// re-render when crossing the mobile breakpoint (table ⇄ cards, header layout)
+let wasMobile = isMobile();
+window.addEventListener("resize", () => {
+  if (isMobile() !== wasMobile) { wasMobile = isMobile(); if (S.user) render(); }
+});
+
+render();
+</script>
+</body>
+</html>

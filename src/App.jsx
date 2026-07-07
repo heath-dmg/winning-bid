@@ -118,16 +118,19 @@ export default function App() {
   );
 }
 
-/* ---------- first-login org setup (per-org signup flow) ---------- */
+/* ---------- signed in but no company yet (invite-only) ---------- */
 function OrgSetup({ onCreated, email }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  // The create form below only works for the PLATFORM OPERATOR — the database
+  // rejects everyone else, so this screen is "wait for your invite" for
+  // ordinary users and the company-setup console for the operator.
   const create = async () => {
-    if (!name.trim()) { setErr("Give your organization a name."); return; }
+    if (!name.trim()) { setErr("Give the company a name."); return; }
     setBusy(true); setErr("");
     try { await OrgsAPI.createOrg(name); await onCreated(); }
-    catch (e) { setErr(e.message || "Could not create the organization."); }
+    catch (e) { setErr(e.message || "Could not create the company."); }
     finally { setBusy(false); }
   };
   return (
@@ -135,13 +138,18 @@ function OrgSetup({ onCreated, email }) {
       <div style={S.gateWrap}>
         <div style={S.gateCard}>
           <Logo size={46} />
-          <h1 style={S.gateTitle}>Welcome</h1>
-          <p style={S.gateSub}>You're signed in as {email}, but you're not in an organization yet.</p>
-          <input style={S.gateInput} placeholder="Organization name (e.g. Dauphin Roofing)"
+          <h1 style={S.gateTitle}>Almost there</h1>
+          <p style={S.gateSub}>You're signed in as {email}, but you're not part of a company yet.</p>
+          <p style={{ ...S.gateHint, textAlign: "left", marginTop: 0 }}>
+            WinningBid is invite-only. Ask your company's admin to invite <b>{email}</b> on
+            their Team tab — the moment they do, sign in again and you'll be in.
+          </p>
+          <div style={{ borderTop: `1px dashed ${LINE}`, margin: "18px 0 14px" }} />
+          <p style={{ ...S.gateHint, textAlign: "left", marginTop: 0 }}>Platform operator? Set up a client company:</p>
+          <input style={S.gateInput} placeholder="Company legal name"
             value={name} onChange={(e) => setName(e.target.value)} onKeyDown={(e) => e.key === "Enter" && create()} />
-          <button style={S.gateBtn} onClick={create} disabled={busy}>{busy ? "Creating…" : "Create organization"}</button>
+          <button style={S.gateBtn} onClick={create} disabled={busy}>{busy ? "Creating…" : "Create company"}</button>
           {err && <p style={S.gateErr}>{err}</p>}
-          <p style={S.gateHint}>Expecting to join an existing team instead? Ask an admin to invite <b>{email}</b> on their Team tab, then sign in again.</p>
           <button style={{ ...S.ghostBtn, width: "100%", marginTop: 10 }} onClick={signOut}>Sign out</button>
         </div>
       </div>
@@ -149,14 +157,14 @@ function OrgSetup({ onCreated, email }) {
   );
 }
 
-/* ---------- login (email + password, with company-delineated sign-up) ---------- */
+/* ---------- login (email + password; sign-up is INVITE-ONLY) ---------- */
+// Companies are set up by the platform operator only (enforced in the
+// database, not just here). Everyone else joins by a Team-tab invite.
 function Login() {
   const [mode, setMode] = useState("signin");        // signin | signup
-  const [joinType, setJoinType] = useState("invite"); // invite | new — WHICH company, decided up front
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
   const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
   const [err, setErr] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -169,37 +177,20 @@ function Login() {
         if (res.error) setErr(res.error);
         return;
       }
-      if (joinType === "invite") {
-        // Verify the invite BEFORE creating the account, and say which company
-        // this email is joining — nobody signs up into the wrong (or no) org.
-        let inv = null;
-        try { inv = await OrgsAPI.pendingInviteFor(email); } catch { /* older schema */ }
-        if (!inv) {
-          setErr("No invite found for this email. Ask your company's admin to invite you (Team tab), or choose “Set up a new company”.");
-          return;
-        }
-        const res = await signUp(email, pw, name);
-        if (res.error) { setErr(res.error); return; }
-        setInfo(`You're joining ${inv.org_name} as ${ROLE_LABEL[inv.invited_role] || inv.invited_role}.` +
-          (res.needsConfirm ? " Check your email to confirm, then sign in." : ""));
-      } else {
-        if (!company.trim()) { setErr("Enter your company's name — it becomes your own private workspace."); return; }
-        const res = await signUp(email, pw, name, company);
-        if (res.error) { setErr(res.error); return; }
-        setInfo(`Creating ${company.trim()} — a brand-new private workspace with you as its admin.` +
-          (res.needsConfirm ? " Check your email to confirm, then sign in." : ""));
+      // Verify the invite BEFORE creating the account, and say which company
+      // this email is joining — nobody signs up into the wrong (or no) org.
+      let inv = null;
+      try { inv = await OrgsAPI.pendingInviteFor(email); } catch { /* older schema */ }
+      if (!inv) {
+        setErr("No invite found for this email. WinningBid is invite-only — ask your company's admin to invite you on the Team tab, then sign up with the invited email.");
+        return;
       }
+      const res = await signUp(email, pw, name);
+      if (res.error) { setErr(res.error); return; }
+      setInfo(`You're joining ${inv.org_name} as ${ROLE_LABEL[inv.invited_role] || inv.invited_role}.` +
+        (res.needsConfirm ? " Check your email to confirm, then sign in." : ""));
     } finally { setBusy(false); }
   };
-
-  const seg = (key, label) => (
-    <button key={key} onClick={() => { setJoinType(key); setErr(""); }}
-      style={{ flex: 1, padding: "9px 6px", fontSize: 13, fontWeight: 600, cursor: "pointer", borderRadius: 8,
-        border: `1px solid ${joinType === key ? NAVY : LINE}`,
-        background: joinType === key ? NAVY : "#fff", color: joinType === key ? "#fff" : MUTED }}>
-      {label}
-    </button>
-  );
 
   return (
     <Shell bare>
@@ -210,20 +201,12 @@ function Login() {
           <p style={S.gateSub}>Commercial Roofing Bid Intelligence</p>
           {mode === "signup" && (
             <>
-              <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
-                {seg("invite", "Join my company")}{seg("new", "Set up a new company")}
-              </div>
               <p style={{ ...S.gateHint, margin: "0 0 12px", textAlign: "left" }}>
-                {joinType === "invite"
-                  ? "Your admin invites your email on the Team tab; signing up with that email drops you straight into your company — and only your company."
-                  : "Starts a brand-new private workspace. You'll be its admin and can invite your team. No data is shared between companies, ever."}
+                Access is by invitation. Your company's admin invites your email on the Team tab;
+                signing up with that email drops you straight into your company — and only your company.
               </p>
               <input style={S.gateInput} placeholder="Your name" value={name}
                 onChange={(e) => setName(e.target.value)} />
-              {joinType === "new" && (
-                <input style={S.gateInput} placeholder="Company name (e.g. Mid-Western Commercial Roofers)" value={company}
-                  onChange={(e) => setCompany(e.target.value)} />
-              )}
             </>
           )}
           <input style={S.gateInput} type="email" placeholder="Email" value={email}
@@ -232,13 +215,13 @@ function Login() {
             onChange={(e) => setPw(e.target.value)} onKeyDown={(e) => e.key === "Enter" && submit()}
             autoComplete={mode === "signin" ? "current-password" : "new-password"} />
           <button style={S.gateBtn} onClick={submit} disabled={busy}>
-            {busy ? "Working…" : mode === "signin" ? "Sign in" : joinType === "invite" ? "Verify invite & create account" : "Create company & account"}
+            {busy ? "Working…" : mode === "signin" ? "Sign in" : "Verify invite & create account"}
           </button>
           {err && <p style={S.gateErr}>{err}</p>}
           {info && <p style={{ ...S.gateErr, color: BLUE }}>{info}</p>}
           <p style={S.gateHint}>
             {mode === "signin"
-              ? <>New here? <button style={S.tinyLink} onClick={() => { setMode("signup"); setErr(""); }}>Create an account</button> — join your company by invite, or set up a new one.</>
+              ? <>Invited by your company? <button style={S.tinyLink} onClick={() => { setMode("signup"); setErr(""); }}>Create your account</button></>
               : <>Already have an account? <button style={S.tinyLink} onClick={() => { setMode("signin"); setErr(""); }}>Sign in</button></>}
           </p>
         </div>

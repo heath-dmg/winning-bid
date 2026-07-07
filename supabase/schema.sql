@@ -61,6 +61,16 @@ create table if not exists public.org_invites (
   unique (org_id, email)
 );
 
+-- Platform operators: the ONLY accounts allowed to create companies. Seed via
+-- SQL (service role): insert into platform_admins select user_id from profiles
+-- where email = 'operator@yourdomain.com';
+create table if not exists public.platform_admins (
+  user_id    uuid primary key references public.profiles (user_id) on delete cascade,
+  created_at timestamptz default now()
+);
+alter table public.platform_admins enable row level security;
+-- no policies on purpose: only service role / security-definer functions read it
+
 -- ---------------------------------------------------------------------------
 -- 2. HELPERS (security definer so RLS policies can use them without recursion)
 -- ---------------------------------------------------------------------------
@@ -97,7 +107,6 @@ $$;
 -- ---------------------------------------------------------------------------
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
-declare new_org uuid; company text;
 begin
   insert into profiles (user_id, email, display_name)
   values (new.id, new.email, coalesce(new.raw_user_meta_data ->> 'display_name', split_part(new.email, '@', 1)))
@@ -114,18 +123,9 @@ begin
   update org_invites set accepted_at = now()
   where lower(email) = lower(new.email) and accepted_at is null;
 
-  -- 2. Not invited but named a company at sign-up? Create that company fresh
-  --    (empty — no data from anyone else) with this user as its admin.
-  --    An invite always wins over the company_name field, so a typo can't
-  --    spawn a duplicate org for an invited user.
-  if not exists (select 1 from org_members where user_id = new.id) then
-    company := coalesce(trim(new.raw_user_meta_data ->> 'company_name'), '');
-    if company <> '' then
-      insert into orgs (name) values (company) returning id into new_org;
-      insert into org_members (org_id, user_id, role) values (new_org, new.id, 'admin');
-    end if;
-  end if;
-
+  -- No self-serve company creation: uninvited signups land org-less and see
+  -- nothing until the platform operator creates their company or an admin
+  -- invites them.
   return new;
 end; $$;
 
@@ -178,6 +178,11 @@ returns uuid language plpgsql security definer set search_path = public as $$
 declare new_org uuid;
 begin
   if auth.uid() is null then raise exception 'not signed in'; end if;
+  -- INVITE-ONLY: companies are created by the platform operator, never
+  -- self-served. This is the guardrail against joining outside an invite.
+  if not exists (select 1 from platform_admins where user_id = auth.uid()) then
+    raise exception 'Companies are set up by the WinningBid operator. Ask your company''s admin for an invite instead.';
+  end if;
   if coalesce(trim(org_name), '') = '' then raise exception 'org name required'; end if;
   insert into orgs (name) values (trim(org_name)) returning id into new_org;
   insert into org_members (org_id, user_id, role) values (new_org, auth.uid(), 'admin');

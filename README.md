@@ -76,21 +76,20 @@ Sign-in is standard **email + password** (Supabase Auth). Seats are managed on
 the **Team tab**, not in env files. (The old two-person access-code scheme is
 gone — codes lived in the client bundle and couldn't scale.)
 
-**Orgs — delineated from the first step of sign-up.** The sign-up screen makes
-every new user choose their company path explicitly:
+**Orgs — invite-only, delineated from the first step of sign-up.**
 
-- **Join my company (invited)** — the screen verifies a pending Team-tab invite
-  for that email *before* the account is created and names the company and role
-  they're joining. The DB trigger then binds them to exactly that org. No
-  invite → no account via this path.
-- **Set up a new company** — the company name travels with the sign-up; the
-  trigger creates that org fresh and empty with the user as admin.
+- **Users join by invite only.** The sign-up screen verifies a pending Team-tab
+  invite for that email *before* the account is created and names the company
+  and role they're joining; the DB trigger then binds them to exactly that org.
+  No invite → no way in.
+- **Companies are created only by the platform operator** (rows in
+  `platform_admins`), enforced in `create_org()` at the database level — a
+  modified client cannot self-serve a company. The operator creates each
+  client company, then invites its people.
 
-An invite always outranks the company-name field, so an invited user can't
-accidentally spawn a duplicate org. Either way, a user only ever sees the data
-of orgs they belong to — Row Level Security enforces it on every table, so a
-representative of one company can never receive another company's data, even
-with a modified client. Users in multiple orgs get a switcher in the header.
+A user only ever sees the data of orgs they belong to — Row Level Security
+enforces it on every table. Users in multiple orgs get a switcher in the
+header.
 
 **Roles** (per org, enforced in the database, mirrored in the UI):
 

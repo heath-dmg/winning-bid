@@ -15,6 +15,14 @@
 // ============================================================================
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const jsonResp = (body, status = 200) =>
+  jsonResp(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+
 const NAICS = "238160"; // Roofing Contractors
 const MIN_SQFT = 10000; // we only chase 10k+ sf; SAM rarely gives sqft, so this
                         // is a soft filter applied later during human review.
@@ -24,14 +32,16 @@ function fmt(d: Date) {
   return `${String(d.getMonth() + 1).padStart(2, "0")}/${String(d.getDate()).padStart(2, "0")}/${d.getFullYear()}`;
 }
 
-Deno.serve(async (_req) => {
+Deno.serve(async (req) => {
+  // browser preflight for the in-app "Check boards now" button
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const SAM_API_KEY = Deno.env.get("SAM_API_KEY");
   // SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are injected automatically by the
   // platform; SB_URL / SB_SERVICE_ROLE remain supported as manual overrides.
   const SB_URL = Deno.env.get("SB_URL") ?? Deno.env.get("SUPABASE_URL");
   const SB_SERVICE_ROLE = Deno.env.get("SB_SERVICE_ROLE") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!SAM_API_KEY || !SB_URL || !SB_SERVICE_ROLE) {
-    return new Response(JSON.stringify({ error: "Missing SAM_API_KEY secret (set it with: supabase secrets set SAM_API_KEY=... — free key from open.gsa.gov)." }), { status: 500 });
+    return jsonResp({ error: "Missing SAM_API_KEY secret (set it with: supabase secrets set SAM_API_KEY=... — free key from open.gsa.gov)." }, 500);
   }
 
   const supabase = createClient(SB_URL, SB_SERVICE_ROLE);
@@ -44,7 +54,7 @@ Deno.serve(async (_req) => {
   // Orgs with no service area get nothing — by design.
   const { data: areas, error: areaErr } = await supabase
     .from("service_areas").select("org_id, state_code");
-  if (areaErr) return new Response(JSON.stringify({ error: areaErr.message }), { status: 500 });
+  if (areaErr) return jsonResp({ error: areaErr.message }, 500);
 
   // org names + aliases, to classify award notices as OUR win vs a competitor's
   const { data: orgRows } = await supabase.from("orgs").select("id, name, aliases");
@@ -60,7 +70,7 @@ Deno.serve(async (_req) => {
     if (!byState.has(code)) byState.set(code, new Set());
     byState.get(code)!.add(a.org_id);
   }
-  if (!byState.size) return new Response(JSON.stringify({ ok: true, note: "no service areas configured yet" }), { headers: { "Content-Type": "application/json" } });
+  if (!byState.size) return new Response(JSON.stringify({ ok: true, note: "no service areas configured yet" });
 
   let inserted = 0, scanned = 0, awardsCaptured = 0;
   const errors: string[] = [];
@@ -169,7 +179,5 @@ Deno.serve(async (_req) => {
     }
   }
 
-  return new Response(JSON.stringify({ ok: errors.length === 0, scanned, upserted: inserted, awardsCaptured, errors }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return jsonResp({ ok: errors.length === 0, scanned, upserted: inserted, awardsCaptured, errors });
 });

@@ -26,6 +26,14 @@
 // ============================================================================
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+};
+const jsonResp = (body, status = 200) =>
+  jsonResp(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
+
+
 function getPath(obj: unknown, path?: string): unknown {
   if (!obj || !path) return undefined;
   return path.split(".").reduce<any>((o, k) => (o == null ? undefined : o[k]), obj);
@@ -40,12 +48,14 @@ function pick(item: any, map: any, key: string, fallbacks: string[]): string | n
   return null;
 }
 
-Deno.serve(async (_req) => {
+Deno.serve(async (req) => {
+  // browser preflight for the in-app "Check boards now" button
+  if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   // platform-injected credentials, with manual override support
   const SB_URL = Deno.env.get("SB_URL") ?? Deno.env.get("SUPABASE_URL");
   const SB_SERVICE_ROLE = Deno.env.get("SB_SERVICE_ROLE") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!SB_URL || !SB_SERVICE_ROLE) {
-    return new Response(JSON.stringify({ error: "Missing Supabase credentials in the function environment." }), { status: 500 });
+    return jsonResp({ error: "Missing Supabase credentials in the function environment." }, 500);
   }
   const supabase = createClient(SB_URL, SB_SERVICE_ROLE);
 
@@ -54,7 +64,7 @@ Deno.serve(async (_req) => {
     .select("*")
     .eq("kind", "bid-board")
     .eq("enabled", true);
-  if (bErr) return new Response(JSON.stringify({ error: bErr.message }), { status: 500 });
+  if (bErr) return jsonResp({ error: bErr.message }, 500);
 
   let upserted = 0, scanned = 0;
   const errors: string[] = [];
@@ -109,7 +119,5 @@ Deno.serve(async (_req) => {
     }
   }
 
-  return new Response(JSON.stringify({ ok: errors.length === 0, boards: boards?.length ?? 0, scanned, upserted, errors }), {
-    headers: { "Content-Type": "application/json" },
-  });
+  return new Response(JSON.stringify({ ok: errors.length === 0, boards: boards?.length ?? 0, scanned, upserted, errors });
 });

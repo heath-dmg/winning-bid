@@ -1,38 +1,28 @@
-// ============================================================================
-//  Supabase Edge Function — source-custom-boards
-//  Polls every ENABLED kind='bid-board' row the operators added on the
-//  Integrations tab, and upserts results into discovered_bids. This is how
-//  user-supplied APIs (municipal bid boards, school-district feeds, aggregator
-//  APIs) flow into the Discover queue with zero code changes.
+// WinningBid — source-custom-boards: polls every enabled bid-board API from
+// the Integrations tab into discovered_bids. CORS-enabled for the in-app
+// "Check boards now" button.
 //
-//  Deploy:   supabase functions deploy source-custom-boards
-//  Secrets:  supabase secrets set SB_URL=https://<ref>.supabase.co \
-//                                  SB_SERVICE_ROLE=eyJ...   (service role key)
-//  Schedule: daily cron, same as source-sam-gov.
+// Deploy:   supabase functions deploy source-custom-boards
+// Secrets:  platform-injected SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY are used
+//           automatically; SB_URL / SB_SERVICE_ROLE override them if set.
+// Schedule: nightly cron (supabase/cron.sql), plus on-demand from the app.
 //
-//  Board contract (kept deliberately simple):
-//   - GET base_url must return JSON — either an array of items, or an object
-//     whose array lives at field_map.items (dot path, e.g. "data.results").
-//   - Auth per the board's auth_type: header-x-api-key | header-bearer |
-//     query-api_key | none.
-//   - Each item is mapped to discovered_bids columns via field_map (dot paths):
-//       { "items": "results", "id": "solicitationId", "title": "name",
-//         "agency": "buyer.name", "state": "location.state",
-//         "municipality": "location.city", "due_date": "closeDate", "url": "link" }
-//     Missing map entries fall back to common field names (id, title, name,
-//     agency, state, city, due_date/closeDate, url/link).
-//   - APIs that don't fit this contract get their own small function or a
-//     Bright Data scraper — this covers the common "JSON list" case.
-// ============================================================================
+// Board contract (kept deliberately simple):
+//  - GET base_url must return JSON — either an array of items, or an object
+//    whose array lives at field_map.items (dot path, e.g. "data.results").
+//  - Auth per the board's auth_type: header-x-api-key | header-bearer |
+//    query-api_key | none.
+//  - Each item is mapped to discovered_bids columns via field_map (dot paths).
+//    Missing map entries fall back to common field names (id, title, name,
+//    agency, state, city, due_date/closeDate, url/link).
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
-const jsonResp = (body, status = 200) =>
-  jsonResp(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
-
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
 function getPath(obj: unknown, path?: string): unknown {
   if (!obj || !path) return undefined;
@@ -49,13 +39,11 @@ function pick(item: any, map: any, key: string, fallbacks: string[]): string | n
 }
 
 Deno.serve(async (req) => {
-  // browser preflight for the in-app "Check boards now" button
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
-  // platform-injected credentials, with manual override support
   const SB_URL = Deno.env.get("SB_URL") ?? Deno.env.get("SUPABASE_URL");
   const SB_SERVICE_ROLE = Deno.env.get("SB_SERVICE_ROLE") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!SB_URL || !SB_SERVICE_ROLE) {
-    return jsonResp({ error: "Missing Supabase credentials in the function environment." }, 500);
+    return json({ error: "Missing Supabase credentials in the function environment." }, 500);
   }
   const supabase = createClient(SB_URL, SB_SERVICE_ROLE);
 
@@ -64,7 +52,7 @@ Deno.serve(async (req) => {
     .select("*")
     .eq("kind", "bid-board")
     .eq("enabled", true);
-  if (bErr) return jsonResp({ error: bErr.message }, 500);
+  if (bErr) return json({ error: bErr.message }, 500);
 
   let upserted = 0, scanned = 0;
   const errors: string[] = [];
@@ -81,9 +69,9 @@ Deno.serve(async (req) => {
 
       const res = await fetch(url.toString(), { headers });
       if (!res.ok) { errors.push(`${board.name}: HTTP ${res.status}`); continue; }
-      const json = await res.json();
+      const body = await res.json();
       const map = board.field_map || {};
-      const items: any[] = Array.isArray(json) ? json : (getPath(json, map.items) as any[]) ?? [];
+      const items: any[] = Array.isArray(body) ? body : (getPath(body, map.items) as any[]) ?? [];
       if (!Array.isArray(items)) { errors.push(`${board.name}: response is not a JSON array (set field_map.items).`); continue; }
       scanned += items.length;
 
@@ -119,5 +107,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  return new Response(JSON.stringify({ ok: errors.length === 0, boards: boards?.length ?? 0, scanned, upserted, errors });
+  return json({ ok: errors.length === 0, boards: boards?.length ?? 0, scanned, upserted, errors });
 });
